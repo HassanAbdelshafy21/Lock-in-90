@@ -65,7 +65,7 @@ if (existsSync(PKG)) {
     await writeFile(MA, a);
   }
   let m = await readFile(MAN, 'utf8'); const was = m;
-  const perms = ['android.permission.POST_NOTIFICATIONS', 'android.permission.VIBRATE', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE'];
+  const perms = ['android.permission.POST_NOTIFICATIONS', 'android.permission.VIBRATE', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE', 'android.permission.WAKE_LOCK'];
   const add = perms.filter(p => !m.includes(`"${p}"`)).map(p => `    <uses-permission android:name="${p}" />\n`).join('');
   if (add) m = m.replace(/<\/manifest>/, `${add}</manifest>`);
   if (!m.includes('.WorkoutService')) m = m.replace(/<\/application>/, `    <service android:name=".WorkoutService" android:exported="false" android:foregroundServiceType="specialUse">

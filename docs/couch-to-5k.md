@@ -1,4 +1,4 @@
-# Couch to 5K as a cardio option (approved design, not built yet)
+# Couch to 5K as a cardio option (built in v44)
 
 Design (5 phone screens, dark): https://claude.ai/artifact/CiosP5kXckj2hasBTZc74K
 Screens: 1 Pick it · 2 After your gym workout · 3 Run timer · 4 Run done · 5 The 9 weeks.
@@ -39,8 +39,8 @@ Encode as a table in core.js, e.g. `C25K[week-1][run-1] = [['r',60],['w',90],...
 | 8 | run 28 |
 | 9 | run 30 (about 5 km) |
 
-Weeks 1-5 and the 30-minute finish were checked against NHS/university pages. **Re-check weeks 6-9 against the NHS page
-before hard-coding** (from the standard plan, not yet confirmed from a source in this session).
+All 9 weeks were checked against the NHS page on 2026-11-28 (every listed session total matches). Week 3 has no walk
+after its last run, so it is 25 min, not 28 as drawn on the design canvas.
 
 ## Screens (match the design canvas)
 1. **Train › Cardio after lifting**: radio list (Stamina / Couch to 5K / My own). With Couch to 5K: Start at Week N (− / +),

@@ -423,6 +423,43 @@ export function staminaWeek(week) {
 }
 export const isTestWeek = week => week % 4 === 0;
 
+/* NHS Couch to 5K (nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan, checked
+   2026-11-28): 9 weeks, 3 runs a week. Parts are [kind, seconds], 'r' run, 'w' walk; every session also starts with a
+   5-minute brisk walk and ends with a 5-minute walk ('e', added by c25kParts). A week with one entry repeats it 3 times. */
+const rep = (n, a) => Array.from({ length: n }, () => a).flat();
+const C25K_W = [
+  [[...rep(7, [['r', 60], ['w', 90]]), ['r', 60]]],
+  [[...rep(5, [['r', 90], ['w', 120]]), ['r', 90]]],
+  [[['r', 90], ['w', 90], ['r', 180], ['w', 180], ['r', 90], ['w', 90], ['r', 180]]],
+  [[['r', 180], ['w', 90], ['r', 300], ['w', 150], ['r', 180], ['w', 90], ['r', 300]]],
+  [[['r', 300], ['w', 180], ['r', 300], ['w', 180], ['r', 300]], [['r', 480], ['w', 300], ['r', 480]], [['r', 1200]]],
+  [[['r', 300], ['w', 180], ['r', 480], ['w', 180], ['r', 300]], [['r', 600], ['w', 180], ['r', 600]], [['r', 1500]]],
+  [[['r', 1500]]], [[['r', 1680]]], [[['r', 1800]]]
+];
+export const C25K_WEEKS = 9;
+export const C25K_SUM = ['Run 1:00, walk 1:30, 8 runs', 'Run 1:30, walk 2:00, 6 runs', 'Run 1:30 · walk 1:30 · run 3 · walk 3, twice', 'Run 3, 5, 3, 5 min, walks between',
+  'Run 5-5-5, then 8-8, then 20 min nonstop', 'Run 5-8-5, then 10-10, then 25 min nonstop', '25 min nonstop', '28 min nonstop', '30 min nonstop, about 5 km'];
+export function c25kParts(w, r) {
+  const W = C25K_W[Math.min(C25K_WEEKS, Math.max(1, w)) - 1], core = W[Math.min(W.length, Math.max(1, r)) - 1];
+  return [['e', 300], ...core, ['e', 300]];
+}
+export function c25kStats(parts) {
+  const sum = k => parts.filter(p => !k || p[0] === k).reduce((a, p) => a + p[1], 0);
+  return { total: Math.round(sum() / 60), run: Math.round(sum('r') / 60), runs: parts.filter(p => p[0] === 'r').length };
+}
+export const mmss2 = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+// one line for the plan of a session, e.g. "run 1:00 · walk 1:30, 7 times, then run 1:00"
+export function c25kCore(parts) {
+  const core = parts.filter(p => p[0] !== 'e'), t = p => (p[0] === 'r' ? 'run ' : 'walk ') + mmss2(p[1]);
+  if (core.length === 1) return `run ${Math.round(core[0][1] / 60)} min nonstop`;
+  const n = (core.length - 1) / 2, a = core[0], b = core[1];
+  if (n >= 3 && Number.isInteger(n) && core.every((p, i) => p[0] === (i % 2 ? b : a)[0] && p[1] === (i % 2 ? b : a)[1])) return `${t(a)} · ${t(b)}, ${n} times, then ${t(a)}`;
+  return core.map(t).join(' · ');
+}
+// next session after finishing (w, r): 3 runs make a week; past week 9 the plan is finished (week 10)
+export const c25kNext = (w, r) => r >= 3 ? { week: w + 1, run: 1 } : { week: w, run: r + 1 };
+export const c25kDone = c => c ? Math.min(27, (Math.min(c.week, 10) - 1) * 3 + (c.week > 9 ? 0 : c.run - 1)) : 0;
+
 /* ---------- band recovery: plain code, no AI. Shared by the app (Band screen) and the coach job ----------
    health = { [date]: users/{uid}/health/{date} docs }. Compares the day with the person's own previous 14 days:
    HRV (45%), resting heart rate (25%), sleep against the sleep goal (30%). An ordinary day scores about 60 on HRV

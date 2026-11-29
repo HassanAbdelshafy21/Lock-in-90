@@ -62,6 +62,7 @@ One screen for the day. A navy scoreboard shows four rings around the day number
   - A warm-up and plate calculator.
 - **Rest timer:** automatic by default (about 2 minutes for big lifts, 75 seconds for small ones), changeable per exercise or for all, with a small bar for −15 / +15 / Skip. On Android, the lock-screen notification has **Set done** and **Skip rest** buttons.
 - **After the workout:** a summary compared with last time, records, the muscles you trained, what's next, and optional cardio after lifting.
+- **Couch to 5K:** pick the NHS Couch to 5K plan for cardio after lifting (Train › Cardio after lifting). It offers the next run-walk session after each gym workout, times every run and walk part, and buzzes at each switch (in the Android app this also works with the screen locked). After 9 weeks you run 30 minutes without stopping. Progress moves by the runs you finish, and "Too hard" lets you repeat a week.
 - **Library:** 886 exercises covering machines, cables, barbell, dumbbells, kettlebells, bands, bodyweight and stretches. Search and filter by muscle or equipment. Each exercise page has a progress chart and records.
 - **Import:** bring workout history over from Lyfta, Hevy or Strong (CSV export).
 - **Sports and cardio:** log football, padel, tennis and more. Calories come from the 2024 Compendium of Physical Activities, or your average heart rate. A 12-week stamina plan is included.

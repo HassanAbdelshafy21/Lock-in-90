@@ -47,6 +47,10 @@ public class WorkoutNotifPlugin extends Plugin {
         WorkoutService.body = d.optString("body", "");
         if (d.has("endAt")) WorkoutService.endAt = d.optLong("endAt", 0);
         WorkoutService.restSec = d.optInt("restSec", 0);
+        if ("run".equals(WorkoutService.mode)) {
+            try { WorkoutService.segs = new org.json.JSONArray(d.optString("segs", "[]")); } catch (org.json.JSONException e) { WorkoutService.segs = null; }
+            WorkoutService.doneText = d.optString("done", ""); WorkoutService.segShown = -1; // a fresh list from the app: no buzz for it
+        } else WorkoutService.segs = null;
         WorkoutService.apply(getContext());
         call.resolve();
     }

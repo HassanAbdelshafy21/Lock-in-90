@@ -287,7 +287,7 @@ export function trainHTML() {
   const def = !X.S.trainTab && CA() && C.trainType(X.S.settings, D()) === 'cali' && !(active() && !isCaliW(active())) ? 'cali' : 'wo';
   const tab = X.S.trainTab === 'stamina' || X.S.trainTab === 'cardio' ? 'cardio' : X.S.trainTab === 'lib' ? 'lib' : X.S.trainTab === 'cali' ? 'cali' : X.S.trainTab === 'prog' ? 'prog' : X.S.trainTab ? 'wo' : def;
   let h = `<div class="seg wide trtabs" role="tablist" aria-label="Train sections">${[['wo', 'Workout'], ['cali', 'Calisthenics'], ['cardio', 'Cardio'], ['prog', 'Progress'], ['lib', 'Exercises']].map(([k, l]) => `<button data-act="traintab" data-v="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</div>`;
-  if (tab === 'cardio') return h + X.staminaHTML();
+  if (tab === 'cardio') return h + c25kCardHTML() + X.staminaHTML();
   if (tab === 'prog') return h + X.musclesView() + `<section class="card list2">${rankRow()}</section>`;
   if (tab === 'lib') return h + libHTML();
   if (tab === 'cali') return h + (active() ? liveHTML(active()) : caliTabHTML());
@@ -392,13 +392,13 @@ function homeHTML() {
   const t = T(), date = D(), tt = C.trainType(X.S.settings, date), d = X.S.days[date] || {}, r = nextRoutine(), done = d.wo && d.wo.t1 && !d.wo.imported;
   const both = t.place === 'both', where = both ? (X.S.trPlace || 'gym') : null, cfg = cfgOf(t, where), view = rr => where === 'home' && DB ? PG.convertRoutine(rr, cfg, exf) : rr;
   let h = lyftaCard();
-  if (done) h += `<section class="card trtoday done"><span class="sub">${date === X.today() ? 'Today' : 'Yesterday'}</span><h3>${esc(d.wo.name)} done</h3><p class="hint">${woSummary(d.wo)}</p><div class="row"><button class="btn" data-act="tr-summary">See summary</button>${t.cardio && t.cardio.on && !cardioDone(d) ? `<button class="btn primary" data-act="tr-cardio">Cardio: ${t.cardio.min} min</button>` : ''}</div></section>`;
+  if (done) h += `<section class="card trtoday done"><span class="sub">${date === X.today() ? 'Today' : 'Yesterday'}</span><h3>${esc(d.wo.name)} done</h3><p class="hint">${woSummary(d.wo)}</p><div class="row"><button class="btn" data-act="tr-summary">See summary</button>${t.cardio && t.cardio.on && !cardioDone(d) ? `<button class="btn primary" data-act="tr-cardio">${t.cardio.program === 'c25k' ? (C5().week > 9 ? 'Couch to 5K: 30 min run' : `Couch to 5K: Week ${C5().week} · Run ${C5().run}`) : t.cardio.program === 'own' ? 'Cardio' : `Cardio: ${t.cardio.min} min`}</button>` : ''}</div></section>`;
   if (r) {
     const rest = tt === 'rest' || tt === 'recovery', vr = view(r), last = groupLast();
     if (!done) h += `<section class="sug"><button class="sugm" data-act="tr-rmenu" data-v="${r.id}" aria-label="Options for ${esc(r.name)}">⋯</button><span class="sub">${rest ? (tt === 'rest' ? 'Rest day · next in your plan' : 'Mobility day · next in your plan') : 'Next in your plan'}</span><b class="t">${esc(r.name)}</b><small>${vr.ex.length} exercises · ~${estMin(vr)} min · ${esc(focusOf(vr).toLowerCase())}</small>
       ${both ? `<div class="tg2" role="group" aria-label="Where are you training today"><button data-act="tr-place" data-v="gym" aria-pressed="${where === 'gym'}">🏋️ Gym</button><button data-act="tr-place" data-v="home" aria-pressed="${where === 'home'}">🏠 Home</button></div>` : ''}
       <button class="go" data-act="tr-start" data-v="${r.id}">${rest ? 'Start anyway' : `Start ${esc(r.name)}`}</button>
-      <details class="sugd"><summary>See the exercises</summary>${routineList(vr, cfg)}</details></section>`;
+      <details class="sugd"><summary>See the exercises</summary>${routineList(vr, cfg)}</details>${c25kThen()}</section>`;
     const others = t.routines.filter(x => x.id !== r.id);
     if (others.length) h += `<p class="lbl2">${done ? 'Train again' : 'Or train something else today'}</p>${others.map(x => `<div class="rtrow"><span><b>${esc(x.name)}</b><small>${esc(focusOf(view(x)))}</small>${readiness(view(x), last)}</span><button class="btn small" data-act="tr-start" data-v="${x.id}">Start</button><button class="more" data-act="tr-rmenu" data-v="${x.id}" aria-label="Options for ${esc(x.name)}">⋯</button></div>`).join('')}`;
     h += `<div class="qs"><button data-act="tr-empty">＋ Empty workout</button><button data-act="tr-quick">⚡ Quick 30 min</button></div>`;
@@ -416,9 +416,11 @@ function homeHTML() {
   <div class="setup-r"><span>Default rest<small class="sub" style="display:block">Auto: 2 min for big lifts, 75 s for small ones</small></span><button class="btn small" data-act="tr-restpick" data-v="*">⏱ ${t.restDefault != null ? mmss(t.restDefault) : 'Auto'}</button></div>
   ${notifNative() || ('Notification' in window && Notification.maxActions > 0) ? `<div class="setup-r"><span>Lock-screen controls<small class="sub" style="display:block">Tick sets and run the rest from the notification</small></span><div class="seg"><button data-act="tr-notif" data-v="1" aria-pressed="${t.notif !== false}">On</button><button data-act="tr-notif" data-v="0" aria-pressed="${t.notif === false}">Off</button></div></div>` : ''}
   ${'wakeLock' in navigator ? `<div class="setup-r"><span>Keep the screen on<small class="sub" style="display:block">While a workout is running</small></span><div class="seg"><button data-act="tr-awake" data-v="1" aria-pressed="${t.awake !== false}">On</button><button data-act="tr-awake" data-v="0" aria-pressed="${t.awake === false}">Off</button></div></div>` : ''}</section>`;
-  const cd = t.cardio || { on: false };
-  h += `<section class="card"><div class="card-h"><h2>Cardio after lifting</h2><div class="seg"><button data-act="tr-cdon" data-v="1" aria-pressed="${!!cd.on}">On</button><button data-act="tr-cdon" data-v="0" aria-pressed="${!cd.on}">Off</button></div></div>
-  ${cd.on ? `<p class="hint">Offered when you finish a workout. Doing it after weights keeps your lifting strong, and the minutes count toward the WHO 150 a week.</p><div class="form"><label>Machine<select class="in" data-trc="mode">${CARDIO.map(([k, l]) => `<option value="${k}" ${cd.mode === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>Minutes<select class="in" data-trc="min">${[10, 15, 20, 25, 30, 40].map(m => `<option ${cd.min === m ? 'selected' : ''}>${m}</option>`).join('')}</select></label><label class="full">Type<select class="in" data-trc="kind">${Object.entries(CARDIO_KIND).map(([k, l]) => `<option value="${k}" ${cd.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>` : `<p class="hint">Turn on to get a short cardio block after each workout.</p>`}</section>`;
+  const cd = t.cardio || { on: false }, prog = cd.program || 'stamina';
+  h += `<section class="card" id="tr-cardio"><div class="card-h"><h2>Cardio after lifting</h2><div class="seg"><button data-act="tr-cdon" data-v="1" aria-pressed="${!!cd.on}">On</button><button data-act="tr-cdon" data-v="0" aria-pressed="${!cd.on}">Off</button></div></div>
+  ${cd.on ? `<p class="hint">Comes up when you finish a gym workout. Pick what it gives you. You can change it any time.</p>
+  <div class="c5progs" role="radiogroup" aria-label="Cardio program">${PROGS.map(([k, n, ds]) => `<button role="radio" aria-checked="${prog === k}" data-act="tr-cdprog" data-v="${k}"><i aria-hidden="true"></i><span><b>${n}</b><small>${ds}</small></span></button>`).join('')}</div>
+  ${prog === 'c25k' ? c25kSetHTML() : prog === 'own' ? '' : `<p class="hint">Doing it after weights keeps your lifting strong, and the minutes count toward the WHO 150 a week.</p><div class="form"><label>Machine<select class="in" data-trc="mode">${CARDIO.map(([k, l]) => `<option value="${k}" ${cd.mode === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>Minutes<select class="in" data-trc="min">${[10, 15, 20, 25, 30, 40].map(m => `<option ${cd.min === m ? 'selected' : ''}>${m}</option>`).join('')}</select></label><label class="full">Type<select class="in" data-trc="kind">${Object.entries(CARDIO_KIND).map(([k, l]) => `<option value="${k}" ${cd.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>`}` : `<p class="hint">Turn on to get a short cardio block after each workout.</p>`}</section>`;
   const ss = sessions().slice(-8).reverse();
   if (ss.length) h += `<section class="card"><div class="card-h"><h2>Recent workouts</h2></div><div class="card list2 flat">${ss.map(k => { const w = X.S.days[k].wo; return `<div class="lrow"><span class="lic ok">✓</span><button class="lt bare" data-act="tr-summary" data-v="${k}"><b>${esc(w.name)}</b><small>${X.fmt(k)} · ${woSummary(w)}${w.imported ? ' · imported' : ''}</small></button><button class="more" data-act="tr-wmenu" data-v="${k}" aria-label="Options for ${esc(w.name)}, ${X.fmt(k)}">⋯</button></div>`; }).join('')}</div></section>`;
   return h;
@@ -537,7 +539,7 @@ function keepAwake(on) {
 setInterval(() => {
   if (!X || !X.S.settings) return;
   const el = $('wo-clock'), w = T() && active(); if (el && w) el.textContent = clock(w);
-  keepAwake(!!w && T().awake !== false);
+  keepAwake((!!w || (runOn() && RUN.paused == null)) && T().awake !== false);
   if (!RS) return;
   if (RS.hold) { const s = Math.floor((Date.now() - RS.start) / 1000), b = $('rest-big'); if (b) b.textContent = s + ' s'; if (s === RS.total && !RS.hit) { RS.hit = true; X.beep(2); } return; }
   const left = restLeft(), big = $('rest-big'), f = $('rest-fill'), ct = $('rchip-t'), ring = $('rchip-ring');
@@ -780,7 +782,7 @@ function openSummary(date) {
   ${rows ? `<h3 class="grp">${prev ? 'Compared with last time' : 'Your sets'}</h3><div class="cmps">${rows}</div>` : ''}
   ${sumExtrasHTML(w, date)}
   ${!w.imported && X.S.settings.group ? `<div class="note2 warn"><b>League</b><span>+5 for the workout${prs ? `, +${prs * 3} for ${prs} record${prs > 1 ? 's' : ''}` : ''}.</span></div>` : ''}
-  ${cd && cd.on && !cardioDone(d) && date === D() && !w.imported ? cardioBlock(cd, routine && routine.cd) : ''}`, `${w.name} · ${w.t1 || w.imported ? 'done' : 'in progress'}`);
+  ${cd && cd.on && !cardioDone(d) && date === D() && !w.imported ? cardioOffer(cd, routine && routine.cd) : ''}`, `${w.name} · ${w.t1 || w.imported ? 'done' : 'in progress'}`);
 }
 // after a workout: muscles trained, what's next, and the next step where a home weight has been outgrown
 function sumExtrasHTML(w, date) {
@@ -797,6 +799,176 @@ function cardioBlock(cd, mode) {
   return `<section class="card cdblock">${photos(m[0])}<span class="sub">Cardio after lifting</span><h3>${cd.min} min · ${esc(m[1])}</h3><p class="hint"><span>${esc(cd.kind === 'int' ? CARDIO_KIND.int + '.' : 'Easy, steady pace: you can still talk.')}</span> <span>${esc(m[2])}</span></p>
   <div class="row"><button class="btn primary grow" data-act="tr-cdlog" data-v="${cd.min}:${m[0]}">Done: ${cd.min} min</button><button class="btn" data-act="tr-cdlog" data-v="${Math.round(cd.min / 2)}:${m[0]}">Only ${Math.round(cd.min / 2)} min</button></div></section>`;
 }
+// what "Cardio after lifting" offers, by program: the stamina block (as before), the next Couch to 5K run, or a free pick
+function cardioOffer(cd, mode) { const p = cd.program || 'stamina'; return p === 'c25k' ? c25kBlock(mode) : p === 'own' ? ownBlock(cd, mode) : cardioBlock(cd, mode); }
+function ownBlock(cd, mode, min) {
+  const m0 = mode || cd.mode, n = min || cd.min || 20;
+  return `<section class="card cdblock"><span class="sub">Cardio after lifting</span><h3>My own cardio</h3><div class="form"><label>Machine<select class="in" id="own-mode">${CARDIO.map(([k, l]) => `<option value="${k}" ${m0 === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>Minutes<select class="in" id="own-min">${[10, 15, 20, 25, 30, 40, 45, 60].map(x => `<option ${x === n ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
+  <div class="row"><button class="btn primary grow" data-act="tr-ownlog">Done: log it</button><button class="btn" data-act="closesheet">Not today</button></div></section>`;
+}
+
+/* ---------- Couch to 5K (NHS plan, docs/couch-to-5k.md) ----------
+   settings.train.c25k = {week, run, where, gap, repeat, ask, log:[{d,w,r,min,feel}]}. Progress moves by finished runs.
+   The run timer goes by end times (never by counting ticks), so it survives the WebView pausing; in the Android app the
+   workout notification gets the whole session and switches and buzzes on its own with the screen off. */
+const C5 = () => { const t = T(); return t.c25k = t.c25k || { week: 1, run: 1, where: 'tm', gap: true, log: [] }; };
+const c5Bar = (parts, cur) => `<div class="c5bar${cur != null ? ' thin' : ''}" role="img" aria-label="${esc(c5Aria(parts))}">${parts.map(([k, s], j) => `<i class="${k}${cur == null ? '' : j < cur ? ' past' : j === cur ? ' now' : ''}" style="flex:${s} 1 0"></i>`).join('')}</div>`;
+const c5Aria = parts => `5 min walk, then ${C.c25kCore(parts)}, then a 5 min cool-down walk`;
+const c5Legend = () => `<div class="c5leg" aria-hidden="true"><span><i class="r"></i>Run</span><span><i class="w"></i>Walk</span><span><i class="e"></i>Warm-up, cool-down</span></div>`;
+const c5Yday = () => { const c = C5(), L = c.log || [], last = L[L.length - 1]; return c.gap !== false && last && last.d === C.addDays(D(), -1); };
+function c25kBlock(mode) {
+  const c = C5();
+  const head = (h, s) => `<section class="card cdblock c5blk"><span class="sub c5k">Cardio after lifting · Couch to 5K</span><h3>${h}</h3>${s ? `<p class="hint">${s}</p>` : ''}`;
+  if (c.week > C.C25K_WEEKS) return head('You finished Couch to 5K', 'You can run 30 minutes nonstop. Keep it going three times a week, or pick another program in Train.') + `<button class="btn primary block" data-act="tr-c25go" data-v="9:3">Run 30 min</button><div class="c5two"><button class="btn" data-act="tr-c25own">My own cardio</button><button class="btn" data-act="closesheet">Not today</button></div></section>`;
+  const parts = C.c25kParts(c.week, c.run), st = C.c25kStats(parts), ry = c5Yday();
+  const ask = c.ask && c.ask === c.week - 1 && c.run === 1 ? `<div class="note2 warn"><b>Week ${c.ask} felt hard</b><span>Repeat it before Week ${c.week}? Your call.</span><div class="row"><button class="btn small" data-act="tr-c25rep" data-v="1">Repeat Week ${c.ask}</button><button class="btn small ghost" data-act="tr-c25rep" data-v="0">Go on to Week ${c.week}</button></div></div>` : '';
+  return head(`Week ${c.week} · Run ${c.run} of 3`, `${st.total} min · you run ${st.run} min of it`) + ask + c5Bar(parts) + c5Legend()
+    + `<p class="hint c5desc"><span>5 min brisk walk, then</span> <span class="c5core">${esc(C.c25kCore(parts))}</span>. <span>5 min walk to finish. Slow enough to talk.</span></p>`
+    + (ry ? `<div class="c5warn">You ran yesterday. Couch to 5K wants a rest day between runs, so today could be easy cardio. Your call.</div><button class="btn primary block" data-act="tr-c25easy">Easy cardio instead (20 min)</button><button class="btn block" data-act="tr-c25go" data-v="${c.week}:${c.run}">Run anyway</button>`
+      : `<button class="btn primary block c5start" data-act="tr-c25go" data-v="${c.week}:${c.run}">▶ Start run</button><div class="c5two"><button class="btn" data-act="tr-c25own">My own cardio</button><button class="btn" data-act="closesheet">Not today</button></div>`) + '</section>';
+}
+// the Train card: which program, and Couch to 5K's settings
+function c25kSetHTML() {
+  const c = C5(), started = (c.log || []).length > 0, where = c.where || 'tm';
+  const done = C.c25kDone(c);
+  return `<div class="c5set">${started || c.week > 9 ? `<div class="spread"><span><b>${c.week > 9 ? 'Finished · 27 of 27 runs' : `Week ${c.week} · Run ${c.run} of 3`}</b><small class="sub" style="display:block">${done} of 27 runs done</small></span><button class="btn small" data-act="tr-c25plan">See the 9 weeks</button></div>`
+    : `<div class="c5wk"><b>Start at</b><button class="c5pm" data-act="tr-c25wk" data-v="-1" aria-label="Earlier week">−</button><b class="c5wn">Week ${c.week}</b><button class="c5pm" data-act="tr-c25wk" data-v="1" aria-label="Later week">+</button></div><p class="hint" style="margin-top:-6px">Ran before? Start later. You can repeat a week any time.</p>`}
+  <div class="c5row"><b>Where you run</b><div class="seg" role="group" aria-label="Where you run"><button data-act="tr-c25where" data-v="tm" aria-pressed="${where === 'tm'}">Treadmill</button><button data-act="tr-c25where" data-v="out" aria-pressed="${where === 'out'}">Outside</button></div></div>
+  <p class="hint">${where === 'tm' ? 'Run at a pace you can talk at. The app times run and walk; you set the speed.' : 'The app times run and walk and buzzes at each switch. It goes by time, no GPS.'}</p>
+  <label class="c5gap"><span><b>A rest day between runs</b><small class="hint" style="display:block">The plan asks for it. On the gym day right after a run you get easy cardio instead. You can still run.</small></span><input type="checkbox" data-act="tr-c25gap" ${c.gap !== false ? 'checked' : ''}></label>
+  ${started || c.week > 9 ? '' : `<button class="btn primary block" data-act="tr-c25start">Start Couch to 5K at Week ${c.week}</button>`}</div>`;
+}
+const c5On = () => { const cd = T() && T().cardio; return !!(cd && cd.on && cd.program === 'c25k'); };
+// "Next in your plan": what comes after the workout, so the run is visible before you start
+function c25kThen() {
+  if (!c5On()) return '';
+  const c = C5(), fin = c.week > C.C25K_WEEKS, st = fin ? null : C.c25kStats(C.c25kParts(c.week, c.run));
+  const what = fin ? '<b>Couch to 5K · 30 min run</b>' : c5Yday() ? '<b>easy cardio</b> <span>(you ran yesterday)</span>' : `<b>Couch to 5K · Week ${c.week} · Run ${c.run}</b> <span>· ${st.total} min</span>`;
+  return `<button class="c5then" data-act="tr-c25plan"><span class="c5tt"><span>Then:</span> ${what}</span><i aria-hidden="true">›</i></button>`;
+}
+// Cardio tab: progress, the next run, and a run on any day (not only after the gym)
+function c25kCardHTML() {
+  if (!T()) return '';
+  if (!c5On()) return `<section class="card c5card"><span class="sub c5k">Couch to 5K</span><h3>From walking to 30 minutes of running</h3><p class="hint">The NHS plan: 9 weeks, 3 run-walk sessions a week, offered after your gym workouts.</p><button class="btn block" data-act="tr-cdprog" data-v="c25k">Use Couch to 5K</button></section>`;
+  const c = C5(), fin = c.week > C.C25K_WEEKS, done = C.c25kDone(c);
+  if (runOn()) return `<section class="card c5card"><span class="sub c5k">Couch to 5K</span><h3>Run in progress</h3><p class="hint">${runHead()}</p><button class="btn primary block" data-act="tr-c25open">Open the run</button></section>`;
+  if (fin) return `<section class="card c5card"><span class="sub c5k">Couch to 5K · finished</span><h3>27 of 27 runs</h3><p class="hint">You can run 30 minutes nonstop.</p><button class="btn primary block" data-act="tr-c25go" data-v="9:3">▶ Run 30 min</button><button class="btn block" data-act="tr-c25plan">See the 9 weeks</button></section>`;
+  const parts = C.c25kParts(c.week, c.run), st = C.c25kStats(parts);
+  return `<section class="card c5card"><span class="sub c5k">Couch to 5K · ${done} of 27 runs</span><h3>Week ${c.week} · Run ${c.run} of 3</h3><p class="hint">${st.total} min · you run ${st.run} min of it</p>${c5Bar(parts)}
+  <p class="hint c5desc"><span class="c5core">${esc(C.c25kCore(parts))}</span></p>
+  ${c5Yday() ? '<div class="c5warn">You ran yesterday. Couch to 5K wants a rest day between runs. Your call.</div>' : ''}
+  <p class="hint">It comes up after your gym workout. On a day without the gym, start it here.</p>
+  <button class="btn primary block" data-act="tr-c25go" data-v="${c.week}:${c.run}">▶ Start a run now</button><button class="btn block" data-act="tr-c25plan">See the 9 weeks</button></section>`;
+}
+const PROGS = [['stamina', 'Stamina program', '12 weeks · 3 easy sessions a week · bike, incline walk, rower. What you have now.'], ['c25k', 'NHS Couch to 5K', '9 weeks · 3 run-walk sessions a week · ends with 30 min of running, about 5 km.'], ['own', 'My own cardio', 'Pick the machine and the minutes each time.']];
+function c25kPlanHTML() {
+  const c = C5(), cur = Math.min(c.week, 10), done = C.c25kDone(c);
+  return `<p class="hint">${c.week > 9 ? 'Finished · 27 of 27 runs' : `${done} of 27 runs · Week ${c.week}`}</p><ol class="c5weeks">${C.C25K_SUM.map((sum, i) => {
+    const n = i + 1, past = n < cur, now = n === cur;
+    return `<li class="${past ? 'past' : now ? 'now' : ''}"><div><b>Week ${n}</b><span>${esc(sum)}</span><em>${past ? 'Done' : now ? `${c.run - 1} of 3` : ''}</em></div>${now ? `<div class="c5runs">${[1, 2, 3].map(r => `<span class="${r < c.run ? 'ok' : r === c.run ? 'next' : ''}">${r < c.run ? `Run ${r} done` : r === c.run ? `Run ${r} next` : `Run ${r}`}</span>`).join('')}</div>` : ''}</li>`;
+  }).join('')}</ol><div class="c5two"><button class="btn" data-act="tr-c25repw">Repeat this week</button><button class="btn" data-act="tr-c25prog">Change program</button></div>`;
+}
+
+// the run itself
+let RUN = null, RUNV = false; // {date, w, r, parts, i, end, paused (s left) | null, t0, confirm, res}
+try { const j = JSON.parse(localStorage.getItem('lk-c25k') || 'null'); if (j && j.parts && !j.res && j.t0 > Date.now() - 6 * 3600e3) RUN = j; } catch (e) { }
+const saveRun = () => { try { RUN && !RUN.res ? localStorage.setItem('lk-c25k', JSON.stringify(RUN)) : localStorage.removeItem('lk-c25k'); } catch (e) { } };
+const runOn = () => !!(RUN && !RUN.res);
+const pLeft = () => RUN.paused != null ? RUN.paused : Math.max(0, Math.ceil((RUN.end - Date.now()) / 1000));
+const pElapsed = () => RUN.parts.slice(0, RUN.i).reduce((a, p) => a + p[1], 0) + (RUN.i < RUN.parts.length ? RUN.parts[RUN.i][1] - pLeft() : 0);
+const pName = j => { const k = RUN.parts[j][0]; return k === 'r' ? 'RUN' : k === 'w' ? 'WALK' : j === 0 ? 'WARM-UP WALK' : 'COOL-DOWN WALK'; };
+const pNameN = j => ({ RUN: 'Run', WALK: 'Walk', 'WARM-UP WALK': 'Warm-up walk', 'COOL-DOWN WALK': 'Cool-down walk' })[pName(j)];
+const pNext = j => { const n = RUN.parts[j + 1]; return n ? `Then ${n[0] === 'r' ? 'run' : n[0] === 'w' ? 'walk' : 'cool down'} ${C.mmss2(n[1])}` : 'Last part. Then you are done.'; };
+const pRuns = j => { const P = RUN.parts, all = P.filter(p => p[0] === 'r').length, before = P.slice(0, j + 1).filter(p => p[0] === 'r').length; return P[j][0] === 'r' ? `Run ${before} of ${all}` : `${before} of ${all} runs done`; };
+const runHead = () => `Couch to 5K · Week ${RUN.w} · Run ${RUN.r}`;
+function runEl(id, cls) { let el = $(id); if (!el) { el = document.createElement('div'); el.id = id; el.className = cls; el.hidden = true; document.body.appendChild(el); } return el; }
+function startRun(w, r) {
+  const parts = C.c25kParts(w, r);
+  RUN = { date: D(), w, r, parts, i: 0, end: Date.now() + parts[0][1] * 1000, paused: null, t0: Date.now() };
+  saveRun(); X.closeSheet(); RUNV = true; cue('e'); drawRun(); runNotif();
+}
+function cue(k) {
+  if (document.hidden) return; // the Android notification buzzes itself while the app is in the background
+  try { X.beep(k === 'r' ? 2 : 1); } catch (e) { }
+  X.buzz(k === 'r' ? [600, 250, 600] : k === 'done' ? [400, 150, 400, 150, 800] : [250]);
+}
+function runNotif() {
+  if (!runOn()) return notifyClear();
+  const P = RUN.parts, head = runHead();
+  if (RUN.paused != null) return showWo(`Paused · ${pNameN(RUN.i)} · ${C.mmss2(RUN.paused)} left`, head, [], false, { mode: 'runpause' });
+  // the rest of the session, so the phone switches parts and buzzes with the screen off
+  let end = RUN.end; const segs = [];
+  for (let j = RUN.i; j < P.length; j++) { if (j > RUN.i) end += P[j][1] * 1000; segs.push({ end, title: pNameN(j), body: `${pNext(j)} · ${head}`, buzz: P[j][0] === 'r' ? 'run' : 'walk' }); }
+  showWo(pNameN(RUN.i), segs[0].body, [], !WN(), { mode: 'run', segs: JSON.stringify(segs), done: 'Run done · open Locked In to save it' });
+}
+function drawRun() {
+  const ov = runEl('c25k', 'c5run'), mini = runEl('c5mini', 'c5mini');
+  if (!RUN || (!RUNV && RUN.res)) { ov.hidden = true; ov.innerHTML = ''; mini.hidden = true; return; }
+  mini.hidden = RUNV || !!RUN.res; if (!mini.hidden) miniHTML(mini);
+  ov.hidden = !RUNV; if (!RUNV) return;
+  if (RUN.res) { ov.innerHTML = doneHTML(); return; }
+  const P = RUN.parts, i = RUN.i, k = P[i][0], st = C.c25kStats(P);
+  ov.innerHTML = `<div class="c5top"><button class="c5ic" data-act="tr-c25min" aria-label="Minimise run"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="c5h"><b>${runHead()}</b><small><span class="num" id="c5-el">${C.mmss2(pElapsed())}</span> <span>of</span> <span class="num">${C.mmss2(P.reduce((a, p) => a + p[1], 0))}</span></small></span><button class="btn small" data-act="tr-c25end">End</button></div>
+  ${c5Bar(P, i)}
+  <main class="c5main k-${k}" aria-live="polite"><span class="c5chip">${pName(i)}</span><b class="c5big num" id="c5-left">${C.mmss2(pLeft())}</b><span class="c5next">${pNext(i)}</span><span class="c5cnt">${pRuns(i)}</span>${RUN.paused != null ? '<span class="c5p">Paused</span>' : ''}</main>
+  ${RUN.confirm ? `<div class="c5conf" role="dialog" aria-label="Count this run?"><b>Count this run?</b><p class="hint">You did <span class="num">${Math.round(pElapsed() / 60)}</span> <span>of</span> <span class="num">${st.total}</span> <span>min.</span> <span>Counting it moves you on in the plan.</span></p><button class="btn primary block" data-act="tr-c25stop" data-v="1">Yes, count it</button><button class="btn block" data-act="tr-c25stop" data-v="0">No, save it as cardio</button><button class="btn ghost block" data-act="tr-c25stop" data-v="k">Keep going</button></div>` : ''}
+  <p class="c5foot">${WN() ? 'Your phone buzzes at every switch: two long buzzes = run, one short = walk. It keeps going with the screen off.' : 'Your phone buzzes at every switch: two long buzzes = run, one short = walk. Keep this screen on: a website can’t time you with the screen off.'}</p>
+  <div class="c5ctl"><button class="btn" data-act="tr-c25back" aria-label="Back to the previous part">Back</button><button class="c5play k-${k}" data-act="tr-c25pause" aria-label="${RUN.paused != null ? 'Resume' : 'Pause'}">${RUN.paused != null ? '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>' : '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'}</button><button class="btn" data-act="tr-c25skip" aria-label="Skip to the next part">Skip</button></div>`;
+}
+function miniHTML(el) { el.innerHTML = `<button data-act="tr-c25open" class="k-${RUN.parts[RUN.i][0]}"><b>${pNameN(RUN.i)}</b> <span class="num" id="c5m-left">${C.mmss2(pLeft())}</span> <span>${runHead()}</span></button>`; }
+function doneHTML() {
+  const R = RUN, x = R.res, c = C5(), done = C.c25kDone(c), feel = x.feel;
+  const F = [['easy', 'Easy', 'Nice. If the next one feels easy too, you can skip ahead a week in the plan.'], ['ok', 'About right', 'That is the pace the plan wants: hard enough to work, easy enough to talk.'], ['hard', 'Too hard', `Fine to repeat this week before moving on. We will offer it before Week ${R.w + 1}, you choose.`]];
+  const nx = c.week > 9 ? 'You finished the plan: 30 minutes nonstop.' : `Next: Week ${c.week} · Run ${c.run}, after your next gym workout${c.gap !== false ? ' (a rest day first)' : ''}.`;
+  return `<div class="c5done"><div class="c5dh"><span class="c5ok" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>${x.counted ? 'Run done' : 'Saved as cardio'}</b><small>${runHead()}${x.counted ? ' of 3' : ' is still next'}</small></span></div>
+  <div class="c5tiles"><div><b class="num">${x.min} min</b><span>in total</span></div><div><b class="num c5rt">${x.runMin} min</b><span>running</span></div><div><b class="num">${x.runsDone} of ${x.runsTotal}</b><span>runs done</span></div></div>
+  ${x.min ? `<p class="hint">Saved as ${x.min} min of cardio for today, like a treadmill session. It counts for your cardio score.</p>` : '<p class="hint">Less than a minute, so nothing was saved.</p>'}
+  ${x.counted ? `<button class="c5grid" data-act="tr-c25plan"><span class="spread"><b>Your 9 weeks</b><span class="c5lnk">See the plan</span></span><span class="c5cells" role="img" aria-label="${done} of 27 runs done">${Array.from({ length: 9 }, (_, w) => `<span><span>${[0, 1, 2].map(r => { const k = w * 3 + r; return `<i class="${k < done ? 'ok' : k === done ? 'next' : ''}"></i>`; }).join('')}</span><small class="${w + 1 === Math.min(c.week, 9) ? 'cur' : ''}">W${w + 1}</small></span>`).join('')}</span></button>
+  <div class="card c5feel"><b>How did it feel?</b><div class="c5three" role="group" aria-label="How did it feel">${F.map(([k, l]) => `<button data-act="tr-c25feel" data-v="${k}" aria-pressed="${feel === k}">${l}</button>`).join('')}</div>${feel ? `<p class="hint">${F.find(f => f[0] === feel)[2]}</p>` : ''}</div>` : ''}
+  <div class="c5end"><p class="hint center">${nx}</p><button class="btn primary block" data-act="tr-c25close">Done</button><button class="link" data-act="tr-c25undo">Undo: don’t save this run</button></div></div>`;
+}
+// ending early asks first; a finished run (or "yes") logs the minutes and moves the plan on, "no" logs plain cardio
+function finishRun(count) {
+  const R = RUN, P = R.parts, full = R.i >= P.length, el = full ? P.reduce((a, p) => a + p[1], 0) : pElapsed();
+  let runSec = 0, runsDone = 0;
+  P.forEach((p, j) => { if (p[0] !== 'r') return; if (full || j < R.i) { runSec += p[1]; runsDone++; } else if (j === R.i) runSec += p[1] - pLeft(); });
+  const min = full ? C.c25kStats(P).total : Math.round(el / 60), d = X.dayDoc(R.date), t = Date.now();
+  if (min >= 1) { d.stamina = d.stamina || []; d.stamina.push({ mode: count ? `Couch to 5K · W${R.w} R${R.r}` : 'Run-walk', min, kind: 'easy', src: 'finisher', t, ...(count ? { c25k: { w: R.w, r: R.r } } : {}) }); X.saveDay(R.date); }
+  if (count) {
+    const c = C5(), nx = C.c25kNext(R.w, R.r);
+    c.log = [...(c.log || []), { d: R.date, w: R.w, r: R.r, min }].slice(-60);
+    if (R.r >= 3) { if (c.repeat) c.ask = R.w; c.repeat = false; }
+    c.week = nx.week; c.run = nx.run; X.saveSettings();
+  }
+  R.res = { counted: !!count && min >= 1, min: min >= 1 ? min : 0, runMin: Math.round(runSec / 60), runsDone, runsTotal: P.filter(p => p[0] === 'r').length, t: min >= 1 ? t : null };
+  R.confirm = false; RUNV = true; saveRun(); notifyClear(); cue('done'); drawRun(); X.draw();
+}
+// a Couch to 5K cardio entry was removed (here or in the stamina list): move the plan back if it was the latest run
+export function c25kUndone(s) {
+  const c = T() && T().c25k; if (!c || !s || !s.c25k) return;
+  const L = c.log || [], last = L[L.length - 1];
+  if (last && last.w === s.c25k.w && last.r === s.c25k.r) { L.pop(); c.week = s.c25k.w; c.run = s.c25k.r; if (c.ask === s.c25k.w) delete c.ask; X.saveSettings(); }
+}
+// Android back: an open run screen minimises (a finished one closes) instead of leaving the page
+export function runBack() {
+  if (!RUN || !RUNV) return false;
+  if (RUN.confirm) { RUN.confirm = false; drawRun(); return true; }
+  if (RUN.res) { RUN = null; RUNV = false; drawRun(); X.draw(); return true; }
+  RUNV = false; drawRun(); return true;
+}
+setInterval(() => {
+  if (!X || !runOn() || !X.S.settings || !(X.S.got && X.S.got.days)) return; // the day must be loaded before a run is saved into it
+  const P = RUN.parts;
+  if (RUN.paused == null && Date.now() >= RUN.end) {
+    while (RUN.i < P.length && Date.now() >= RUN.end) { RUN.i++; if (RUN.i < P.length) RUN.end += P[RUN.i][1] * 1000; }
+    if (RUN.i >= P.length) return finishRun(true);
+    saveRun(); cue(P[RUN.i][0]); if (!WN() && document.hidden) runNotif(); return drawRun();
+  }
+  const l = $('c5-left'), e = $('c5-el'), m = $('c5m-left');
+  if (l) l.textContent = C.mmss2(pLeft()); if (e) e.textContent = C.mmss2(pElapsed()); if (m) m.textContent = C.mmss2(pLeft());
+}, 250);
+// a run left going (app closed or reloaded): show its bar again (only that one, never a run started since)
+{ const left = RUN; setTimeout(() => { if (left && RUN === left && runOn() && !RUNV) drawRun(); }, 800); }
 function openEdit(rid) {
   const t = T(), r = rid === 'new' ? null : t.routines.find(x => x.id === rid);
   X.S.trEdit = r ? clone(r) : { id: newId('C-'), name: 'My workout', ex: [] };
@@ -1232,7 +1404,47 @@ export async function act(a, v, b) {
       delete d.wo; if (d.trainingSource === 'workout') { d.trainingDone = false; d.trainingSource = null; }
       X.saveDay(v); X.saveSettings(); X.closeSheet(); X.toast('Workout deleted.'); return X.draw();
     }
-    case 'tr-cardio': { const r = t.routines && t.routines.find(x => x.id === (wo() || {}).rid); return sheet(cardioBlock(t.cardio, r && r.cd), 'Cardio after lifting'); }
+    case 'tr-cardio': { const r = t.routines && t.routines.find(x => x.id === (wo() || {}).rid); return sheet(cardioOffer(t.cardio, r && r.cd), 'Cardio after lifting'); }
+    // Couch to 5K
+    case 'tr-cdprog': t.cardio = { ...(t.cardio || cardioDefault(t.goal)), on: true, program: v }; if (v === 'c25k') C5(); X.saveSettings(); return X.draw();
+    case 'tr-c25wk': { const c = C5(); c.week = Math.min(9, Math.max(1, c.week + +v)); c.run = 1; X.saveSettings(); return X.draw(); }
+    case 'tr-c25where': C5().where = v; X.saveSettings(); return X.draw();
+    case 'tr-c25gap': C5().gap = !!(b && b.checked); X.saveSettings(); return;
+    case 'tr-c25start': { const c = C5(); X.saveSettings(); X.toast(`Couch to 5K starts at Week ${c.week} after your next gym workout.`); return X.draw(); }
+    case 'tr-c25go': { const [w, r] = v.split(':').map(Number); return startRun(w, r); }
+    case 'tr-c25own': { const r = t.routines && t.routines.find(x => x.id === (wo() || {}).rid); return sheet(ownBlock(t.cardio, r && r.cd), 'Cardio after lifting'); }
+    case 'tr-c25easy': { const r = t.routines && t.routines.find(x => x.id === (wo() || {}).rid); return sheet(cardioBlock({ ...t.cardio, min: 20, kind: 'z2' }, r && r.cd), 'Easy cardio instead'); }
+    case 'tr-ownlog': {
+      const mode = ($('own-mode') || {}).value, min = +(($('own-min') || {}).value || 0), m = CARDIO.find(c => c[0] === mode) || CARDIO[0], d = X.dayDoc(D());
+      if (!min) return; d.stamina = d.stamina || []; d.stamina.push({ mode: m[1], min, kind: 'easy', src: 'finisher', t: Date.now() }); X.saveDay(D()); X.closeSheet(); X.toast(`${min} min of cardio logged.`); return X.draw();
+    }
+    case 'tr-c25rep': { const c = C5(); if (v === '1' && c.ask) { c.week = c.ask; c.run = 1; } delete c.ask; X.saveSettings(); return sheet(cardioOffer(t.cardio), 'Cardio after lifting'); }
+    case 'tr-c25repw': { const c = C5(); c.week = Math.min(c.week, 9); c.run = 1; delete c.ask; X.saveSettings(); X.toast(`Week ${c.week} starts again from Run 1.`); return sheet(c25kPlanHTML(), 'Couch to 5K'); }
+    case 'tr-c25prog': X.closeSheet(); X.go('train'); return setTimeout(() => { const el = $('tr-cardio'); if (el) el.scrollIntoView({ block: 'start' }); }, 60);
+    case 'tr-c25plan': if (RUN && RUN.res) { RUN = null; RUNV = false; drawRun(); } return sheet(c25kPlanHTML(), 'Couch to 5K');
+    case 'tr-c25open': RUNV = true; return drawRun();
+    case 'tr-c25min': RUNV = false; return drawRun();
+    case 'tr-c25pause': if (!runOn()) return; if (RUN.paused != null) { RUN.end = Date.now() + RUN.paused * 1000; RUN.paused = null; } else RUN.paused = pLeft(); saveRun(); runNotif(); return drawRun();
+    case 'tr-c25skip': case 'tr-c25back': {
+      if (!runOn()) return; const P = RUN.parts, i = RUN.i + (a === 'tr-c25skip' ? 1 : -1);
+      if (i >= P.length) return finishRun(true);
+      RUN.i = Math.max(0, i); if (RUN.paused != null) RUN.paused = P[RUN.i][1]; else RUN.end = Date.now() + P[RUN.i][1] * 1000;
+      saveRun(); cue(P[RUN.i][0]); runNotif(); return drawRun();
+    }
+    case 'tr-c25end': if (!runOn()) return; if (RUN.i >= RUN.parts.length - 1) return finishRun(true); RUN.confirm = true; return drawRun();
+    case 'tr-c25stop': if (v === 'k') { RUN.confirm = false; return drawRun(); } return finishRun(v === '1');
+    case 'tr-c25feel': {
+      const c = C5(), R = RUN && RUN.res && RUN, last = (c.log || [])[c.log.length - 1]; if (!R) return;
+      R.res.feel = v; if (last && last.w === R.w && last.r === R.r) last.feel = v;
+      if (R.r >= 3) { if (v === 'hard') c.ask = R.w; else if (c.ask === R.w) delete c.ask; } else c.repeat = v === 'hard' || (c.log || []).some(l => l.w === R.w && l.feel === 'hard');
+      X.saveSettings(); return drawRun();
+    }
+    case 'tr-c25undo': {
+      const R = RUN && RUN.res && RUN; if (!R) return;
+      if (R.res.t) { const d = X.dayDoc(R.date), k = (d.stamina || []).findIndex(s => s.t === R.res.t); if (k >= 0) { const [s] = d.stamina.splice(k, 1); X.saveDay(R.date); c25kUndone(s); } }
+      RUN = null; RUNV = false; drawRun(); X.toast('Run not saved.'); return X.draw();
+    }
+    case 'tr-c25close': RUN = null; RUNV = false; drawRun(); return X.draw();
     case 'tr-cdmin': { const [i, n] = v.split(':').map(Number), e = active().ex[i]; if (!e || !e.cd) return; e.cd.min = Math.min(240, Math.max(1, e.cd.min + n)); if (e.sets[0] && e.sets[0].done) { e.sets[0].done = false; unlogCd(e); } X.saveDay(D()); return X.draw(); }
     case 'tr-cddone': {
       const e = active().ex[+v]; if (!e || !e.cd) return; const d = X.dayDoc(D());

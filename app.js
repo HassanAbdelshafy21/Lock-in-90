@@ -5,7 +5,7 @@ import * as C from './core.js';
 import { trText, addFoodNames } from './i18n.js';
 import * as TR from './train.js';
 import * as HC from './health.js';
-const APP_VERSION = '43 · only a missed workout or off-plan food resets the day';
+const APP_VERSION = '44.1 · Couch to 5K easier to find';
 import { EX, POSE, figSVG, YT, LINES, FOODS, COACH_MEALS, DEFAULT_SUPPS, COACH_ENC, SLOTS, CARDIO_MODES } from './data.js';
 import { BRANDS, BRAND_BY_CODE } from './brands.js';
 addFoodNames(FOODS); addFoodNames(BRANDS);
@@ -1720,7 +1720,7 @@ function shoppingHTML(st) {
 
 /* ---------- food sheet ---------- */
 let SH = null; // {scope, picked, results, off}
-TR.initTrain({ get S() { return S; }, esc, toast, draw: () => draw(), saveDay: d => saveDay(d), saveSettings: () => saveSettings(), dayDoc: d => dayDoc(d), editDate: () => editDate(), today: () => today(), fmt: d => fmt(d), openTimer: (m, sec, e) => openTimer(m, sec, e), buzz: p => buzz(p), staminaHTML: () => staminaHTML(), musclesView: () => { const ws = myWS(today()); TR.setMuscleWeek(ws, C.addDays(ws, 6)); return TR.musclesHTML(ws, C.addDays(ws, 6)); }, beep: n => beep(n), curWeight: d => curWeight(d), isOwner: () => !!(S.user && isOwner()), focusHit: f => focusHit(f), friends: () => friendRows(), setSH: o => { if (SH && SH.iv) clearInterval(SH.iv); SH = o; }, closeSheet: () => closeSheet() });
+TR.initTrain({ get S() { return S; }, esc, toast, draw: () => draw(), saveDay: d => saveDay(d), saveSettings: () => saveSettings(), dayDoc: d => dayDoc(d), editDate: () => editDate(), today: () => today(), fmt: d => fmt(d), openTimer: (m, sec, e) => openTimer(m, sec, e), buzz: p => buzz(p), staminaHTML: () => staminaHTML(), musclesView: () => { const ws = myWS(today()); TR.setMuscleWeek(ws, C.addDays(ws, 6)); return TR.musclesHTML(ws, C.addDays(ws, 6)); }, beep: n => beep(n), curWeight: d => curWeight(d), isOwner: () => !!(S.user && isOwner()), focusHit: f => focusHit(f), friends: () => friendRows(), setSH: o => { if (SH && SH.iv) clearInterval(SH.iv); SH = o; }, closeSheet: () => closeSheet(), go: v => go(v) });
 function openSheet(scope) {
   SH = { scope, picked: null, results: [], off: scope === 'extra', mode: 'search', usda: [], offr: [], stream: null, filt: 'all' };
   $('sheet').hidden = false;
@@ -2636,7 +2636,7 @@ document.addEventListener('click', async ev => {
       if (kind === 'test' && !dist) return toast('Enter the distance you covered in the 12 minutes.');
       d().stamina.push({ mode: $('st-mode').value, kind, min, dist, hr: parseInt($('st-hr').value, 10) || null, t: Date.now() }); saveDay(D); toast('Session saved.'); break;
     }
-    case 'stamdel': { const [dt, i] = v.split(':'); const dd = dayDoc(dt); dd.stamina.splice(+i, 1); saveDay(dt); break; }
+    case 'stamdel': { const [dt, i] = v.split(':'); const dd = dayDoc(dt); const [gone] = dd.stamina.splice(+i, 1); saveDay(dt); TR.c25kUndone(gone); break; }
     case 'checkin': return saveCheckin();
     case 'ckdel': {
       if (S.confirm !== 'ck:' + v) { S.confirm = 'ck:' + v; break; }
@@ -3283,6 +3283,7 @@ if (NP('WorkoutNotif')) NP('WorkoutNotif').addListener('action', e => { const a 
 if (NP("App")) NP("App").addListener("backButton", () => {
   if (CAM) return camClose();
   if (TM) return closeTimer();
+  if (TR.runBack()) return; // Couch to 5K run screen: minimise it
   if (!$("cele").hidden) { $("cele").hidden = true; $("cele").innerHTML = ""; return; }
   if (SH) { if (TR.closeGuard(SH.scope)) return; return closeSheet(); }
   if (S.panel) { S.panel = null; return draw(); }

@@ -152,13 +152,36 @@ Capgo-API stub `hcstub.js`), t39 (Arabic), regressions t16/t20/t22. If rebuildin
 Challenge: only a missed workout (training day) or off-plan food/extra resets to Day 1 (`evalDay().broke`). Eating less than
 the plan, water and supplements don't reset; a closed day that didn't break counts toward the 90 (`dayHeld`). Tracker unchanged.
 
+## Done in v44 (2026-11-28): Couch to 5K as a cardio option
+- Spec `docs/couch-to-5k.md`, approved design canvas linked there. Plan table in core.js (`C25K_W`, `c25kParts(w,r)` adds the
+  5-min warm-up/cool-down, `c25kStats`, `c25kCore` one-line text, `c25kNext`, `c25kDone`); all 27 sessions checked against
+  the NHS page's listed totals on 2026-11-28 (weeks 6-9 included). Note NHS week 3 has no walk after the last run (25 min).
+- train.js: `settings.train.cardio.program` 'stamina' (default, old `cardioBlock`) | 'c25k' | 'own'; `cardioOffer()` picks
+  the block (summary sheet after a workout and `tr-cardio`). `settings.train.c25k` {week, run, where, gap, repeat, ask,
+  log}. Run screen `#c25k` (overlay, z 27) + minimised bar `#c5mini`, state `RUN` in localStorage `lk-c25k` (survives a
+  reload), timed by end timestamps. End early asks "Count this run?". A finished run pushes `day.stamina`
+  `{mode:'Couch to 5K · W1 R1', min, kind:'easy', src:'finisher', t, c25k:{w,r}}` and advances; `c25kUndone()` moves the
+  plan back (Undo on Run done, and `stamdel` in app.js). "Too hard" sets `repeat` (week's 3rd run: `ask` = that week, the
+  prompt then offers "Repeat Week N?"). Android back minimises the run (`TR.runBack()`).
+- APK: WorkoutService mode `run` gets the rest of the session (`segs` JSON: end, title, body, buzz) and switches/buzzes on its
+  own with the screen off (partial wake lock, WAKE_LOCK added by patch-android); `runpause`, `rundone`. The open app buzzes
+  itself (`cue`). Website: vibration + a notification at each switch when allowed; it can't time with the screen off.
+- Tested in headless Edge with a stand-in app (scratchpad, not in the repo): 47 checks (picker, prompt, own cardio, timer
+  switching by time, buzzes, pause, skip/back, minimise/back, end early yes/no, full run, done tiles, feel, plan, rest-day
+  note, undo, week rollover + repeat offer, stamina unchanged, finished plan, reload). Not yet tried on the phone.
+- v44.1 (Hassan couldn't find it before a workout): "Then: Couch to 5K · Week N · Run N · NN min" row at the bottom of
+  Next in your plan (`c25kThen`, opens the 9 weeks), and a Couch to 5K card at the top of Train › Cardio (`c25kCardHTML`:
+  progress, the next session, "Start a run now" for a day without the gym, "See the 9 weeks"; an offer card when not
+  chosen). Fixed: the 0.8 s "show a left-over run" timer could hide a run started right after the app opened.
+- Strava worker (v44 Strava, waiting on a Strava subscription) is in `git stash` on Hassan's WSL copy, not on GitHub. If it
+  comes back: Couch to 5K entries should post as sport Run (`STV_SPORT` maps by mode).
+
 ## Next steps
-0. Build **Couch to 5K as a cardio option**: full spec in `docs/couch-to-5k.md`, approved design canvas linked there.
-   Then build the APK (WSL steps above) and give Hassan the file.
 0b. Build **Recipes in Food**: full spec in `docs/recipes.md` (book + my meals new ways + trending), approved design
    canvas linked there. The Gorilla Fitness book PDF goes in `private/` (git-ignored): extract all of it, never commit
    or publish it; it ships only inside the APK.
-1. Hassan: install the v42 APK (then switch on Coach in You > Optional extras if wanted).
+1. Hassan: install the v44 APK, try a Couch to 5K run with the screen locked (buzzes at each switch?).
+   Before: install the v42 APK (then switch on Coach in You > Optional extras if wanted).
    Earlier: install the v38 APK, turn on notifications (Me > Reminders), try a workout with the screen locked, allow
    Strava posting once, add the CLAUDE_CODE_OAUTH_TOKEN secret. Fix whatever the real phone shows.
 2. Later: remote MCP connector (get_today, get_week_summary, log_note); release signing so updates install in place.
