@@ -176,11 +176,29 @@ the plan, water and supplements don't reset; a closed day that didn't break coun
 - Strava worker (v44 Strava, waiting on a Strava subscription) is in `git stash` on Hassan's WSL copy, not on GitHub. If it
   comes back: Couch to 5K entries should post as sport Run (`STV_SPORT` maps by mode).
 
+## Done in v45 (2026-11-29): Recipes in Food
+- Spec + what differed: `docs/recipes.md` (top section). `recipes.js` (engine + screens, `initRecipes(ctx)`, actions
+  `rc-…`/`rcm-…` routed from app.js), `recipes-data.js` (60 everyday `MINE` + 15 `TREND`, items `[food, g, amount?, name?]`,
+  macros computed from FOODS), ~50 ingredient foods added to data.js (onion, garlic, quinoa, wrap, pita, avocado…).
+- Book: private only. `private/gorilla-fitness-recipe-book.pdf` → `private/book-src/book.py` (hand transcription, book
+  macros as printed) → `~/.venvs/book/bin/python -I private/book-src/build.py` → `private/book/recipes.json` +
+  `img/<id>.webp` (400 px). `native/build-www.mjs` copies `private/book/` to `www/book/` only if it exists; the app
+  fetches `book/recipes.json` lazily and the website (404) shows "Your book is in the Android app". 101 recipes.
+- View `recipes` (Food tab stays lit; `S.rc` {src, q, chips, more, id, lc, mt, meal}). Matching follows the plan: a meal's
+  main food = the item giving most protein (most kcal for fruit), grouped in families (`FAM`); a recipe matches by its
+  own main food, or fits = ±15% kcal and protein ≥85%. Book macros = printed + the change of any swapped food.
+  Low carb rules `LOWC`; Use my Meal N = the plan's food and grams, oil capped at 3 g, low carb on if the meal has <15 g carbs.
+- Cook it: planned meal → `{status:'swap', items:[item], rec}` (item `rec` = recipe id; ours are combo items with
+  parts, book = one item at its printed numbers); no meal → an extra (off:false). Free extras: `settings.freeExtras`
+  (default 6, editor in You › Meal plan) log `{…, off:false, free:true}`. Favourites `settings.recipeFav`; own recipes
+  `users/{uid}/recipes/{id}`, own photos `users/{uid}/recipePhotos/{id}` {img dataURL ≤100 KB} (both in `SYNCED`).
+- Tests (scratchpad, not in the repo): stand-in harness 41 checks (filters, tags, fit maths, swaps, logging + pillars
+  clean, free extras, + Mine, website without book, Arabic) and the real index.html/app.js with Firebase replaced by
+  in-memory stubs via an import map (15 checks). Not yet tried on the phone.
+
 ## Next steps
-0b. Build **Recipes in Food**: full spec in `docs/recipes.md` (book + my meals new ways + trending), approved design
-   canvas linked there. The Gorilla Fitness book PDF goes in `private/` (git-ignored): extract all of it, never commit
-   or publish it; it ships only inside the APK.
-1. Hassan: install the v44 APK, try a Couch to 5K run with the screen locked (buzzes at each switch?).
+1. Hassan: install the v45 APK: Food › Recipes, tap a meal for "Cook it a new way". Then the v44 Couch to 5K run
+   with the screen locked (buzzes at each switch?). Optional: free-licensed photos for our recipes (`img/recipes/`).
    Before: install the v42 APK (then switch on Coach in You > Optional extras if wanted).
    Earlier: install the v38 APK, turn on notifications (Me > Reminders), try a workout with the screen locked, allow
    Strava posting once, add the CLAUDE_CODE_OAUTH_TOKEN secret. Fix whatever the real phone shows.

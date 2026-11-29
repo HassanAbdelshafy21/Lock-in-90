@@ -4,8 +4,9 @@ import { initializeFirestore, getFirestore, persistentLocalCache, persistentMult
 import * as C from './core.js';
 import { trText, addFoodNames } from './i18n.js';
 import * as TR from './train.js';
+import * as RC from './recipes.js';
 import * as HC from './health.js';
-const APP_VERSION = '44.1 · Couch to 5K easier to find';
+const APP_VERSION = '45 · Recipes in Food';
 import { EX, POSE, figSVG, YT, LINES, FOODS, COACH_MEALS, DEFAULT_SUPPS, COACH_ENC, SLOTS, CARDIO_MODES } from './data.js';
 import { BRANDS, BRAND_BY_CODE } from './brands.js';
 addFoodNames(FOODS); addFoodNames(BRANDS);
@@ -21,7 +22,7 @@ const FIREBASE = {
 };
 const USDA_KEY = 'cDpNk6dkgCQwwgfqNQrcP8N7W9JmCtQnPNjFQPNP';
 const WATER_OPTS = [3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000];
-const VIEWS = ['today', 'train', 'food', 'body', 'setup', 'journey'];
+const VIEWS = ['today', 'train', 'food', 'body', 'setup', 'journey', 'recipes'];
 // old links (#progress, a reminder's tap) land on the screens that replaced Progress
 const viewOf = v => v === 'progress' ? 'journey' : v === 'me' ? 'setup' : v;
 const REMINDERS = [['morning', '9:00 · Plan for the day'], ['water', 'Every 2 h, 11:00–19:00 · Water pace (only if behind)'], ['burner', '15:30 · Fat burner cutoff (only if cap 1 taken)'], ['stamina', '17:00 · Stamina session (stamina days, if not done)'], ['evening', '20:40 · What’s still missing'], ['final', '23:00 · Last hour warning (only if incomplete)'], ['meals', '45 min after each meal time · Log reminder (off by default)'], ['bedtime', '30 min before bedtime · Wind down (sleep goal)'], ['coachAm', 'Morning · Coach briefing (after your band syncs)'], ['coachPm', 'Evening · Coach review (after training)']];
@@ -37,7 +38,7 @@ catch (e) { db = getFirestore(fbApp); }
 
 /* ---------- state ---------- */
 const S = {
-  user: null, authReady: false, settings: null, days: {}, health: {}, hc: null, checkins: {}, foods: {}, acts: {}, photos: {}, meta: {}, brief: {},
+  user: null, authReady: false, settings: null, days: {}, health: {}, hc: null, checkins: {}, foods: {}, acts: {}, photos: {}, meta: {}, brief: {}, recipes: {}, recipePhotos: {}, rc: null,
   got: { settings: false, days: false }, pend: { s: false, d: false }, online: navigator.onLine,
   view: 'today', trainTab: null, phase: null, editDate: null, openMeal: null, confirm: null, deferred: false, unsub: [], photosOn: false, cut: 50, board: {}, boardCode: null, boardUnsub: null, boardLast: null
 };
@@ -103,7 +104,7 @@ function save(path, get, delay = 400) {
   }, delay);
 }
 const busy = path => !!timers[path];
-const SYNCED = ['days/', 'checkins/', 'foods/', 'photos/', 'health/'];
+const SYNCED = ['days/', 'checkins/', 'foods/', 'photos/', 'health/', 'recipes/', 'recipePhotos/'];
 const stamp = (path, data) => SYNCED.some(p => path.startsWith(p)) ? { ...data, u: serverTimestamp() } : data;
 function dayDoc(date) {
   const d = S.days[date] || (S.days[date] = { date });
@@ -225,7 +226,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (S.deferred) {
 function draw() {
   if (document.documentElement.lang !== (LANG() === 'ar' ? 'ar' : 'en')) applyLang();
   if (S.themeOn !== THEME()) applyTheme();
-  const navV = S.view === 'journey' ? 'today' : S.view;
+  const navV = S.view === 'journey' ? 'today' : S.view === 'recipes' ? 'food' : S.view;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.v === navV ? 'page' : 'false'));
   $('tabs').hidden = !S.user || !S.settings;
   $('fab').hidden = !S.user || !S.settings || !['today', 'food', 'body'].includes(S.view);
@@ -243,7 +244,7 @@ function draw() {
   setTimeout(() => maybeCelebrate(R), 350);
   if (S.view === 'body') photosOn();
   const V = S.view;
-  m.innerHTML = V === 'train' ? pageHead('Train', R) + trainHTML(R) : V === 'food' ? foodHTML(R) : V === 'body' ? bodyViewHTML(R) : V === 'journey' ? journeyHTML(R) : V === 'setup' ? meHTML(R) : todayHTML(R);
+  m.innerHTML = V === 'train' ? pageHead('Train', R) + trainHTML(R) : V === 'food' ? foodHTML(R) : V === 'body' ? bodyViewHTML(R) : V === 'journey' ? journeyHTML(R) : V === 'recipes' ? RC.viewHTML() : V === 'setup' ? meHTML(R) : todayHTML(R);
   drawPanel();
   if (S.got.days) splashDone();
 }
@@ -1199,12 +1200,13 @@ function openMealOpts(id) {
   $('sheet').innerHTML = `<div class="sheet moptsheet" role="dialog" aria-modal="true" aria-label="${esc(m.name)}"><div class="grab" aria-hidden="true"></div>
   <div class="spread"><h2>${esc(m.name)} <em>· ${esc(m.time || '')}</em></h2><button class="x" data-act="closesheet" aria-label="Close">×</button></div>
   ${(m.items || []).length ? `<p class="hint">Plan: ${esc(m.items.map(x => x.name.split(',')[0]).join(', '))} · ${kc(sum.k)} kcal</p>` : '<p class="hint">No foods planned for this meal. Log what you ate.</p>'}
+  ${skip ? '' : RC.mealIdeasHTML(id)}
   ${skip ? `<button class="btn primary block" data-act="mopt" data-v="unskip|${id}">Put it back in today’s plan</button>` : (m.items || []).length ? `<button class="btn primary block mbig" data-act="mopt" data-v="plan|${id}">${gIco('check', 2.8)} ${s === 'plan' ? 'Eaten as planned · tap to undo' : 'I ate it as planned'}</button>` : ''}
   <div class="mopts">${opt('swap', I('M4 20h4L19 9l-4-4L4 16zM14 6l4 4'), (m.items || []).length ? 'I ate something different' : 'Log what I ate', 'Change the foods or amounts', 'b', s === 'swap')}
   ${opt('copy', I('M4 12a8 8 0 1 0 3-6.2M4 4v5h5'), 'Same as a meal I ate before', 'Pick from your last 3 weeks')}
   ${cs ? opt('cheat', I('M3 20l9-17 9 17zM8 15h.01M12 10h.01M14 16h.01'), 'Free cheat meal', cLeft ? `${cLeft} left this week · the day still counts` : 'None left this week', 'f', s === 'cheat') : opt('cheaton', I('M3 20l9-17 9 17zM8 15h.01M12 10h.01M14 16h.01'), 'Free cheat meal', 'Turns on 1 a week, then uses it here', 'f')}
   ${opt('off', I('M6 6l12 12M18 6L6 18'), 'Off-plan', 'It won’t count as on plan today', 'x', s === 'off')}
-  ${skip ? '' : opt('skip', I('M5 12h14'), 'Not eating it today', 'Takes it out of today’s plan')}</div></div>`;
+  ${skip ? '' : opt('skip', I('M5 12h14'), 'Not eating it today', 'Takes it out of today’s plan')}</div>${RC.hungryHTML()}</div>`;
 }
 function waterHTML(P) {
   const pct = Math.min(100, P.w / P.goal * 100); let ticks = '';
@@ -1445,6 +1447,7 @@ function foodHTML(R) {
   if (grace) h += `<div class="seg wide" role="group" aria-label="Day being edited"><button data-act="editdate" data-v="${grace}" aria-pressed="${date === grace}">Yesterday</button><button data-act="editdate" data-v="${t}" aria-pressed="${date === t}">Today</button></div>`;
   h += `<div class="tabsP" role="tablist"><button role="tab" data-act="mealtab" data-v="plan" aria-selected="${S.mealTab !== 'daily'}">Meals</button><button role="tab" data-act="mealtab" data-v="daily" aria-selected="${S.mealTab === 'daily'}">☕ Daily</button></div>`;
   h += S.mealTab === 'daily' ? dailyHTML(date) : mealsHTML(date, d, P);
+  if (S.mealTab !== 'daily') h += `<button class="card rcrow" data-act="rc-go"><span class="rcrow-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6M8 11h6"/></svg></span><span class="rcrow-t"><b>Recipes</b><small>New ways to cook your meals · the Gorilla book · trending</small></span><i aria-hidden="true">›</i></button>`;
   h += waterHTML(P) + suppsHTML(date, d, P);
   if (date === t && !C.inRamadan(st, date)) {
     const fd = C.fastingDay(st, t), pt = C.prayerTimes(t), mins = now().clock * 60 + now().minute, left = pt.maghrib - mins;
@@ -1666,7 +1669,7 @@ function setupHTML(R) {
     <button class="btn small block" data-act="plancopy" data-v="${m.id}">↺ Use a meal you ate before</button>
     <div class="row"><button class="btn small" data-act="mealup" data-v="${m.id}" ${i === 0 ? 'disabled' : ''}>Move up</button><button class="btn small" data-act="mealdown" data-v="${m.id}" ${i === PM.length - 1 ? 'disabled' : ''}>Move down</button><button class="btn small danger" data-act="mealdel" data-v="${m.id}">Delete meal</button></div></div>`;
   });
-  h += `<button class="btn" data-act="mealadd">+ Add a meal</button>${shoppingHTML({ meals: PM })}</section>`;
+  h += `<button class="btn" data-act="mealadd">+ Add a meal</button>${editingRamadan() ? '' : RC.freeSetupHTML()}${shoppingHTML({ meals: PM })}</section>`;
   h += ramadanSetupHTML(st);
   h += ifThenSetupHTML(st);
   h += coachSetupHTML(st);
@@ -1721,6 +1724,7 @@ function shoppingHTML(st) {
 /* ---------- food sheet ---------- */
 let SH = null; // {scope, picked, results, off}
 TR.initTrain({ get S() { return S; }, esc, toast, draw: () => draw(), saveDay: d => saveDay(d), saveSettings: () => saveSettings(), dayDoc: d => dayDoc(d), editDate: () => editDate(), today: () => today(), fmt: d => fmt(d), openTimer: (m, sec, e) => openTimer(m, sec, e), buzz: p => buzz(p), staminaHTML: () => staminaHTML(), musclesView: () => { const ws = myWS(today()); TR.setMuscleWeek(ws, C.addDays(ws, 6)); return TR.musclesHTML(ws, C.addDays(ws, 6)); }, beep: n => beep(n), curWeight: d => curWeight(d), isOwner: () => !!(S.user && isOwner()), focusHit: f => focusHit(f), friends: () => friendRows(), setSH: o => { if (SH && SH.iv) clearInterval(SH.iv); SH = o; }, closeSheet: () => closeSheet(), go: v => go(v) });
+RC.initRecipes({ get S() { return S; }, esc, toast, draw: () => draw(), go: v => go(v), saveDay: d => saveDay(d), saveSettings: () => saveSettings(), dayDoc: d => dayDoc(d), editDate: () => editDate(), buzz: p => buzz(p), closeSheet: () => closeSheet(), setSH: o => { if (SH && SH.iv) clearInterval(SH.iv); SH = o; }, saveDoc: (p, o) => save(p, () => o, 0) });
 function openSheet(scope) {
   SH = { scope, picked: null, results: [], off: scope === 'extra', mode: 'search', usda: [], offr: [], stream: null, filt: 'all' };
   $('sheet').hidden = false;
@@ -2302,6 +2306,7 @@ document.addEventListener('click', async ev => {
   if (b.tagName === 'BUTTON') buzz(8);
   const act = b.dataset.act, v = b.dataset.v, D = editDate();
   if (act.startsWith('tr-')) return TR.act(act, v, b);
+  if (/^rcm?-/.test(act)) return RC.act(act, v, b);
   if (act.startsWith('ca-')) return TR.caliAct(act, v);
   if (act.startsWith('rk-')) return TR.rankAct(act, v);
   switch (act) {
@@ -3063,6 +3068,8 @@ function subscribe() {
   syncCol('stravaOut', qs => { qs.docs.forEach(x => STVO[x.id] = x.data()); if (S.view === 'setup') render(); });
   syncCol('checkins', qs => { qs.docs.forEach(x => { const v = x.data(); if (v.deleted) delete S.checkins[x.id]; else S.checkins[x.id] = v; }); render(); });
   syncCol('foods', qs => { qs.docs.forEach(x => { const v = fsDec(x.data()); if (v.deleted) delete S.foods[x.id]; else S.foods[x.id] = v; }); });
+  syncCol('recipes', qs => { qs.docs.forEach(x => { if (busy('recipes/' + x.id)) return; const v = fsDec(x.data()); if (v.deleted) delete S.recipes[x.id]; else S.recipes[x.id] = v; }); if (S.view === 'recipes') render(); });
+  syncCol('recipePhotos', qs => { qs.docs.forEach(x => { if (busy('recipePhotos/' + x.id)) return; const v = x.data(); if (v.deleted) delete S.recipePhotos[x.id]; else S.recipePhotos[x.id] = v; }); if (S.view === 'recipes') render(); });
   S.unsub.push(onSnapshot(collection(db, up('activities')), qs => { qs.docs.forEach(x => S.acts[x.id] = x.data()); render(); }));
   S.unsub.push(onSnapshot(collection(db, up('meta')), qs => { qs.docs.forEach(x => S.meta[x.id] = x.data()); render(); }));
 }
@@ -3288,6 +3295,7 @@ if (NP("App")) NP("App").addListener("backButton", () => {
   if (SH) { if (TR.closeGuard(SH.scope)) return; return closeSheet(); }
   if (S.panel) { S.panel = null; return draw(); }
   if (S.view === "setup" && S.meSec) { S.meSec = null; return draw(); }
+  if (RC.back()) return; // recipe → recipe list → Food
   if (S.view !== "today" && S.settings) return go("today");
   NP("App").minimizeApp();
 });

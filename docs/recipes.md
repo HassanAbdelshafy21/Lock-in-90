@@ -1,4 +1,23 @@
-# Recipes in Food (approved design, not built yet)
+# Recipes in Food (built in v45, 2026-11-29)
+
+Built as specified, with these differences (checked while building):
+- The book has 101 recipes once duplicates are removed (30 breakfast, 26 lunch, 17 desserts, 10 snacks, 18 drinks), not ~115:
+  the PDF is 46 pages and pages 24 and 25 are the same. Sections are pp 4-13, 15-24, 27-32, 34-37, 39-44.
+  The pages are flat images (no text layer), so the cards were transcribed by hand into `private/book-src/book.py`
+  (`build.py` writes `private/book/`). 73 dish photos: the Snacks and Smoothies pages have one decorative plate per
+  page, not a photo per recipe, so those recipes use the colour tile. Book quirks kept as printed, with a note on the
+  recipe: Protein pancakes repeat the Chocolate muesli numbers; the cookies are 1,167 kcal for 2; the Berry smoothie
+  lists the Tropical one's ingredients; 60 ml of vinegar in the apple cider drink (note suggests 15–30 ml).
+- Trending: the five source pages were read on 2026-11-29. They don't name baked cottage cheese chips, protein coffee
+  or a plain chicken protein bowl, so those were swapped for dishes the pages do name (cottage cheese tacos,
+  3-ingredient protein pancakes, Greek yogurt jelly); protein coffee moved to everyday drinks. Each trending recipe
+  links the page that names it. The GMA article is from June 2024, not 2026.
+- Hungry card evidence: Roe, Meengs & Rolls, Appetite 2012 (doi 10.1016/j.appet.2011.10.003): a fixed 300 g
+  low-calorie salad with the meal cut intake 11%, and timing (before vs with) didn't matter, so the card says "with".
+- Everyday and trending photos: none yet (colour tile with the meal icon, as the spec allows). Steps are English in
+  the Arabic UI; names, tags, banners and switches are Arabic.
+- Raw meat and raw rice in book items are counted at cooked weight (x0.75 chicken, x0.72 beef/lamb, x2.8 rice) so the
+  swaps compute right; the book's amount stays on screen.
 
 Design (3 phone screens, dark): https://claude.ai/artifact/4ZWwgXAjdhsJ9BmkA7DxDb
 1 Food › Recipes · 2 A recipe (fits your meal, make it low carb) · 3 Tap a meal: cook it a new way / hungry?

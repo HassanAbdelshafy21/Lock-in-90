@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const ROOT = process.cwd(), OUT = join(ROOT, 'www');
 const FILES = ['index.html', 'coach.html', 'privacy.html', 'styles.css', 'manifest.webmanifest',
-  'app.js', 'brands.js', 'coach.js', 'core.js', 'data.js', 'health.js', 'i18n.js', 'program.js', 'train.js'];
+  'app.js', 'brands.js', 'coach.js', 'core.js', 'data.js', 'health.js', 'i18n.js', 'program.js', 'train.js', 'recipes.js', 'recipes-data.js'];
 const DIRS = ['icons', 'fonts', 'ex'];
 const CDN = /https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/([\w-]+\.js)/g;
 
@@ -17,6 +17,10 @@ for (const f of FILES) await cp(join(ROOT, f), join(OUT, f));
 // @capgo/capacitor-health shows this page from Health Connect's permission dialog (it looks for www/privacypolicy.html)
 await cp(join(ROOT, 'privacy.html'), join(OUT, 'privacypolicy.html'));
 for (const d of DIRS) await cp(join(ROOT, d), join(OUT, d), { recursive: true });
+// The Gorilla Fitness recipe book (Hassan's own, git-ignored in private/) ships only inside the APK, never on the website.
+const BOOK = join(ROOT, 'private', 'book');
+const hasBook = existsSync(join(BOOK, 'recipes.json'));
+if (hasBook) await cp(BOOK, join(OUT, 'book'), { recursive: true });
 
 // Firebase: download every module the app imports (and what those import), then point imports at the local copies.
 const useCdn = process.argv.includes('--cdn');
@@ -49,4 +53,5 @@ if (!useCdn && want.size) {
     await rm(join(OUT, 'vendor'), { recursive: true, force: true });
   }
 }
+console.log(`Recipe book: ${hasBook ? 'bundled from private/book' : 'not found (private/book/recipes.json), the app will say the book is missing'}.`);
 console.log(`www/ ready: ${FILES.length} files, ${DIRS.join(', ')}; Firebase ${vendored ? `bundled (${want.size} modules)` : 'from CDN'}.`);
