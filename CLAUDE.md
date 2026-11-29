@@ -195,6 +195,11 @@ the plan, water and supplements don't reset; a closed day that didn't break coun
 - Tests (scratchpad, not in the repo): stand-in harness 41 checks (filters, tags, fit maths, swaps, logging + pillars
   clean, free extras, + Mine, website without book, Arabic) and the real index.html/app.js with Firebase replaced by
   in-memory stubs via an import map (15 checks). Not yet tried on the phone.
+- v45.1 (Hassan asked for both): ingredients show a kitchen measure and grams together ("2¼ tsp · 10 g", "3 eggs · 150 g").
+  `house(it)`: the recipe's own wording if it has one, else the food's `units` rounded to quarters (within 12%, 35% under
+  5 g); foods weighed anyway (meat, fish, most vegetables) stay grams only. Units added for lemon juice, yogurts, herbs,
+  spinach, lettuce, cottage cheese; avocado's unit is now "avocado" 160 g. Arabic keeps "2¼" left-to-right (LRI/PDI).
+  "Fits my plan" and all matching read the plan for the day being edited, so a plan change shows at once.
 
 ## Next steps
 1. Hassan: install the v45 APK: Food › Recipes, tap a meal for "Cook it a new way". Then the v44 Couch to 5K run

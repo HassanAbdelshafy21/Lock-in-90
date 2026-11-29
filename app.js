@@ -6,7 +6,7 @@ import { trText, addFoodNames } from './i18n.js';
 import * as TR from './train.js';
 import * as RC from './recipes.js';
 import * as HC from './health.js';
-const APP_VERSION = '45 · Recipes in Food';
+const APP_VERSION = '45.1 · Recipes: spoons and grams';
 import { EX, POSE, figSVG, YT, LINES, FOODS, COACH_MEALS, DEFAULT_SUPPS, COACH_ENC, SLOTS, CARDIO_MODES } from './data.js';
 import { BRANDS, BRAND_BY_CODE } from './brands.js';
 addFoodNames(FOODS); addFoodNames(BRANDS);

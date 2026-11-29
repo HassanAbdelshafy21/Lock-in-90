@@ -209,8 +209,25 @@ function ctxMeal(r, mc) {
   const b = bestMeal(r, mc, ms); return b ? b.m : null;
 }
 const unitOf = it => (it.f && C.isDrink({ fid: it.f })) || /water|milk|broth|coffee|tea|juice/i.test(it.n || '') ? 'ml' : 'g';
+/* amounts in both kitchen measures and grams: "2¼ tsp · 10 g", "3 eggs · 150 g" */
+const FR = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
+const fmtN = x => { const w = Math.floor(x + 1e-9), f = C.round(x - w, 2); return `${w || !FR[f] ? (w || '') : ''}${FR[f] || ''}` || '0'; };
+const NOPL = ['tsp', 'tbsp', 'medium', 'large', 'small'];
+const unitTxt = (n, c) => c > 1 && /^[a-z]+$/.test(n) && !NOPL.includes(n) && !n.endsWith('s') ? n + 's' : n;
+function house(it) {
+  if (it.q) return /\d\s*(g|ml)\b/.test(it.q) ? null : it.q; // the book's or our own wording
+  const f = food(it); if (!f || !(it.g > 0)) return null;
+  const us = (f.units || []).filter(([n, g]) => g > 0 && !/\d/.test(n)).sort((a, b) => b[1] - a[1]);
+  let pick = null;
+  for (const [n, g] of us) { const c = it.g / g, q = Math.round(c * 4) / 4; if (q < 0.25 || q > 12 || Math.abs(q - c) / c > (it.g < 5 ? 0.35 : 0.12)) continue; if (q >= 1) { pick = [n, q]; break; } if (!pick) pick = [n, q]; }
+  return pick ? `${fmtN(pick[1])} ${unitTxt(pick[0], pick[1])}` : null;
+}
 function ingHTML(items) {
-  return `<ul class="rc-ing">${items.map(it => { const f = food(it), q = it.q || (it.g ? `${r1(it.g)} ${unitOf(it)}` : ''); return `<li>${q ? `<span class="num rc-q">${esc(q)}</span>` : ''}<span${f && f.ar ? ` data-ar="${esc(f.ar)}"` : ''}>${esc(it.n || (f ? f.name : ''))}</span></li>`; }).join('')}</ul>`;
+  return `<ul class="rc-ing">${items.map(it => {
+    const f = food(it), h = house(it), gq = it.q && /\d\s*(g|ml)\b/.test(it.q) ? it.q : it.g >= 1 || (it.g > 0 && !h) ? `${r1(it.g)} ${unitOf(it)}` : '';
+    const amt = [h, gq].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
+    return `<li>${amt ? `<span class="rc-q">${amt}</span>` : ''}<span${f && f.ar ? ` data-ar="${esc(f.ar)}"` : ''}>${esc(it.n || (f ? f.name : ''))}</span></li>`;
+  }).join('')}</ul>`;
 }
 function fitHTML(m, mc) {
   if (!m) return '';
@@ -410,6 +427,6 @@ export function back() {
   act('rc-back'); return true;
 }
 // for tests and the Food row
-export const _t = { variant, mac, macOf, tags, fitsK, planMeals, bestMeal, lowCarb, useMeal, byId, all, cookItem, score };
+export const _t = { house, variant, mac, macOf, tags, fitsK, planMeals, bestMeal, lowCarb, useMeal, byId, all, cookItem, score };
 export const count = () => all().length;
 export const bookState = () => BOOK;

@@ -1422,7 +1422,7 @@ html:has(#c25k:not([hidden])){overflow:hidden}
 .rc-sw[aria-checked="true"] i{background:var(--brand)}.rc-sw[aria-checked="true"] i::after{transform:translateX(18px)}
 [dir="rtl"] .rc-sw[aria-checked="true"] i::after{transform:translateX(-18px)}[dir="rtl"] .rc-sw i::after{left:auto;right:3px}
 .rc-h{margin:4px 0 0;font-size:15px}
-.rc-ing{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink-2)}.rc-ing li{display:flex;gap:8px}.rc-q{flex:none;min-width:64px;color:var(--ink);font-weight:600}
+.rc-ing{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink-2)}.rc-ing li{display:flex;gap:8px}.rc-q{flex:none;min-width:108px;max-width:52%;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .rc-steps{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5;color:var(--ink-2)}
 .rc-why{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink-2)}.rc-why a{color:var(--brand-ink)}
 .rc-note{border-left:3px solid var(--warn);padding-left:10px}
