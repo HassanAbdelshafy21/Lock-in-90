@@ -10,8 +10,11 @@ already counts as clean. So recipes never reset the challenge. Off-plan stays th
 
 ## Three sources (all in one list, tab per source)
 1. **Gorilla Fitness Recipe Book 2025** (Hassan's PDF, ~130 recipes, all of it). Private: see "The book stays private".
-2. **My meals, new ways** (`src:'mine'`): recipes built on the coach plan's own foods and grams. List below.
-3. **Trending** (`src:'trend'`): popular high-protein recipes from 2025-26 social media, adjusted to his diet. List below.
+2. **Everyday recipes** (`src:'mine'`, ~60): every kind of diet, not only today's plan (the coach plan changes over time and
+   will include carbs again). The tab "My meals, new ways" is a *filter* on all sources, computed from whatever the current plan is.
+3. **Trending** (`src:'trend'`, ~15): popular high-protein recipes from 2025-26 social media, with a low-carb swap where it makes sense.
+
+Target total: book ~115 (after removing duplicates) + everyday ~60 + trending ~15 = **about 190 recipes**.
 Plus **Mine** (`src:'user'`): recipes he adds himself (+ Mine button), saved to `users/{uid}/recipes/{id}`.
 
 ## The book stays private
@@ -34,11 +37,14 @@ The website and the repo are public, so the book's text and photos must NOT be c
 { id, src:'book'|'mine'|'trend'|'user', name, nameAr, meal:'breakfast'|'lunch'|'snack'|'dessert'|'drink',
   serving:{g, cooked}, items:[{food, g}] /* food ids from the app's food DB where possible */,
   steps:[...], kcal, p, c, f /* per serving; book = as printed, others = computed from items */,
-  forMeal?: 'chicken200'|'eggs3'|'yogurtChia'|'fruit2', swaps?:[{label, remove:[food], add:[{food,g}]}],
+  main?: food id of the main protein/carb (for matching), diet?:['vegetarian'|'pre-workout'|...], swaps?:[{label, remove:[food], add:[{food,g}]}],
   img?, imgCredit?, source?:{title,url} }
 ```
 Tags are computed, never stored: Keto ≤10 g carbs, Low carb ≤20 g, High protein ≥25 g, Under 300 kcal,
 "Fits <meal>" = within ±15% of that planned meal's kcal and protein not more than 15% lower.
+Matching to a meal is dynamic, never hard-coded: a recipe is suggested for a planned meal when it shares the meal's main food
+(e.g. chicken breast, eggs, yogurt, rice, oats) or fits its kcal/protein, so suggestions follow the plan when the coach changes it.
+Also tag: Balanced, Higher carb (good before training), Vegetarian, Meal prep, Quick (≤15 min).
 
 ## Screens (match the canvas)
 1. **Food › Recipes** (entry: a "Recipes" row in Food, and "All recipes" in the meal sheet). Search; source tabs
@@ -59,7 +65,14 @@ Tags are computed, never stored: Keto ≤10 g carbs, Low carb ≤20 g, High prot
    lettuce bowl (~15), pickles (~5), clear broth 1 cup (~15), tea / black coffee (0), sparkling water (0).
    Note: "Check this list with your coach once." Editable list in You > Your plan.
 
-## 2. My meals, new ways (write these; compute macros from the food DB)
+## 2. Everyday recipes (~60; write these; compute macros from the food DB)
+Cover every kind: keto, low carb, balanced, higher carb / pre-workout, vegetarian, meal prep, quick. Rough mix:
+breakfast 12 · lunch & dinner 22 · snacks 10 · desserts 8 · drinks 4 · meal-prep batches 4. Carb sources to include:
+rice, basmati, freekeh, bulgur, pasta (incl. protein pasta), oats, potatoes and sweet potatoes, baladi bread, wraps, fruit.
+Examples with carbs: chicken & rice bowl, kofta with bulgur, tuna pasta salad, overnight oats, sweet-potato chicken tray bake,
+freekeh with chicken, lentil soup, foul with eggs. Many should have a 'Make it low carb' swap so one recipe serves both.
+
+Starting set built on the CURRENT plan's foods (these show under "My meals, new ways" today):
 Chicken (200 g cooked breast + salad):
 - Chicken shawarma salad: chicken in yogurt-free shawarma spice (cumin, paprika, garlic, cardamom, lemon), salad, 1 tbsp light-yogurt garlic sauce.
 - Shish tawook bowl: grilled skewers, tomato-cucumber salad, pickles, sumac onion.
