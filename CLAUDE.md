@@ -155,6 +155,9 @@ the plan, water and supplements don't reset; a closed day that didn't break coun
 ## Next steps
 0. Build **Couch to 5K as a cardio option**: full spec in `docs/couch-to-5k.md`, approved design canvas linked there.
    Then build the APK (WSL steps above) and give Hassan the file.
+0b. Build **Recipes in Food**: full spec in `docs/recipes.md` (book + my meals new ways + trending), approved design
+   canvas linked there. The Gorilla Fitness book PDF goes in `private/` (git-ignored): extract all of it, never commit
+   or publish it; it ships only inside the APK.
 1. Hassan: install the v42 APK (then switch on Coach in You > Optional extras if wanted).
    Earlier: install the v38 APK, turn on notifications (Me > Reminders), try a workout with the screen locked, allow
    Strava posting once, add the CLAUDE_CODE_OAUTH_TOKEN secret. Fix whatever the real phone shows.
