@@ -60,6 +60,85 @@ and Shortcuts show these. Build them as part of the screens above.
   - The expenditure algorithm: the coach sets the plan.
   - Menstrual-cycle trend.
 
+## Workout notification that runs the workout (APK) — build this first
+Canvas board "Workout notification on the lock screen". Hassan wants to do the whole workout from the notification with
+the screen off or while in another app. The notification must stay up, log a set, start the rest, say what's next,
+and make a sound he can hear at the end of the rest.
+
+What v38 already does (`native/android/WorkoutService.java`, `WorkoutActionReceiver.java`, `WorkoutNotifPlugin.java`):
+- A foreground service with an ongoing notification and "✓ Set done" / "+30 s" / "Skip rest".
+- A rest countdown drawn by Android (chronometer).
+- Taps are queued when the app is dead.
+- `appVisible` is set from onResume/onPause.
+
+What is wrong or missing in it:
+1. **Rest end can be late with the screen off.** Rest uses `Handler.postDelayed` with no wake lock (only `run` mode
+   holds one), so the phone can sleep through it.
+   → Hold the partial wake lock during `rest` too: from the start of the rest to its end plus 5 s, then release.
+2. **Sound is easy to miss.** The alert plays the default notification ringtone, so it is silent when the phone is on
+   vibrate or silent and lost under music.
+   → Ship a short sound: 3 short beeps for the last 3 s, then a long beep, plus the existing buzz. Put it in
+   `native/res/raw/` (generate it with a small script) or use `ToneGenerator`.
+   → Audio: request transient focus with duck (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`) so music dips. Headphones
+   connected → `USAGE_ASSISTANCE_SONIFICATION`, so it plays in his ears. No headphones + "Play on silent" on →
+   `USAGE_ALARM`, so the speaker plays it even on vibrate/silent.
+   → Settings in Train › Workout settings: Rest sound on/off, Play on silent (default off), Beep the last 3 seconds
+   (default on), Reminder if I haven't started 60 s after rest (default on, one buzz only).
+   → The native side always does the rest-end alert. The JS beep only plays on the website. This avoids double or
+   missing sounds when the screen turns off with the app open.
+3. **No "what's next" after a tap while the app sleeps.** After a tap from the notification it says "Set logged"
+   until the WebView wakes. The JS is paused in the background, so the next set never arrives.
+   → The JS sends the whole rest of the workout to `show()`: `queue` JSON
+   `[{key, ex, set:'Set 1 of 2', target:'42.5 kg × 8–12 · to failure', kg, reps (last time at this weight, else
+   low end), rest}]`, plus `hard` counts (done/total) and the workout name and start time. This works the same way as
+   `segs` for runs.
+   → On its own, the service:
+     - Done → stores `{key, kg, reps, at}` in the SharedPreferences queue;
+     - starts that set's rest and shows "Rest · Then: <next> · <target>";
+     - at the end: "Go · <next>" with the sound;
+     - Done again → the next set;
+     - after the last set: "Workout done · Open to finish".
+   → "Skip set" moves on without logging. "Undo set" (during rest) removes the last queued set.
+   → When the app resumes, `drain()` applies the queued sets with their times. They are marked "from notification",
+     and the app shows a small "check reps" hint on those sets until opened. The app then re-sends the queue (it may
+     have changed: swaps, added sets).
+4. **Typing the real reps.** Add a "Reps…" action with a `RemoteInput` (number). It logs the planned kg × the typed
+   reps and starts the rest.
+   → Actions per state: set = ✓ Done · Reps… · Skip set; rest = +30 s · Skip rest · Undo set; over = ✓ Done ·
+   Reps… · +30 s.
+   → Cardio minute cards and timed sets: Done only.
+5. **It can be swiped away.** Android 14+ lets people swipe away foreground-service notifications.
+   → Add `setDeleteIntent` → the receiver re-posts the notification while a workout is on.
+   → Also `setForegroundServiceBehavior(FOREGROUND_SERVICE_IMMEDIATE)` and `setCategory(CATEGORY_WORKOUT)` if the
+     SDK has it (else keep "workout").
+6. **It disappears if Android kills the app.** The state lives in static fields and the service is
+   `START_NOT_STICKY`.
+   → Save the state (mode, title, body, endAt, queue, position, segs) to SharedPreferences on every change.
+   → Restore it in `onCreate`; use `START_STICKY` while a workout or run is on.
+   → Stale state (>4 h old) clears itself.
+7. **Content.** Title "Machine Chest Press · Set 1 of 1". Text: the target + last time, then "Next: …".
+   Header: "Locked In · Push · 32 min". Progress bar = hard sets done/total (`setProgress`). VISIBILITY_PUBLIC on the
+   lock screen (already).
+8. **Android 16+ Live Update (if the API is there).** Use `Notification.ProgressStyle` and
+   `setRequestPromotedOngoing(true)` so it shows as a chip in the status bar, like MacroFactor's Live Activity.
+   Check the Android 16 docs for the exact API and any permission. Fall back silently on older Android.
+9. **Battery.** Some phones kill foreground services.
+   → In Train › Workout settings show "Keep workouts running in the background", with the status from
+   `isIgnoringBatteryOptimizations`. The button opens the battery settings (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`,
+   permission `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` in patch-android).
+   → This is a soft suggestion shown once at the first workout, never forced.
+10. **Notifications off.** If notifications are blocked (Android 13+), the first workout start asks once.
+
+Couch to 5K runs use the same sound rules (2) and persistence (6). Keep `segs` as it is.
+
+Tests:
+- Unit tests for the queue logic: done → rest → over → done; skip; undo; reps typed; last set.
+- Drain applies the right kg/reps/times.
+- Stale-state clear.
+- Website unchanged.
+- On the phone (Hassan): screen off for a whole workout, Spotify playing, phone on vibrate, swipe the notification,
+  close the app from recents mid-rest.
+
 ## Design system (replace the v41 tokens; keep the token names where they exist)
 - Light first (default theme 'auto' still follows the phone); dark mode matches (see "Today dark" artboard).
 - Light: ground `#EEF0F3`, cards `#FFFFFF`, chip/fields `#E6E9EE`/`#EEF0F3`, ink `#15171C`, muted `#5B616B`,
@@ -174,6 +253,7 @@ show it in the dose line. "How to run it" note on the plan card: warm up 1-2 lig
 muscle; add weight when every set hits the top of the range; keep Couch to 5K runs away from the day after Legs.
 
 ## How to build it (order)
+0. The workout notification section above (native, independent of the look; build and APK-test it first).
 1. Tokens + fonts + nav + shortcuts row (remove #fab), light/dark. 2. Today. 3. Food timeline. 4. Train + live workout +
 2026 plan. 5. Couch to 5K run + distance. 6. Body. 7. You/Journey/sheets/setup restyle. 8. Arabic (RTL mirror: week
 strip and timeline flip; numbers stay LTR) and the tracker mode. Keep every data-act/test hook and data model; this is a
