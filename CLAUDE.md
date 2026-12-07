@@ -202,8 +202,9 @@ the plan, water and supplements don't reset; a closed day that didn't break coun
   "Fits my plan" and all matching read the plan for the day being edited, so a plan change shows at once.
 
 ## Next steps
-0. Build `docs/chalkboard-training.md` (approved design linked there): chalkboard look for Train + Couch to 5K,
-   treadmill speed → distance for Couch to 5K, and the built-in "ULTIMATE PPL/UL · 2026 low volume" plan. Then the APK.
+0. Build `docs/redesign-2026.md` (approved canvas linked there, Train option A): MacroFactor-inspired redesign of the
+   whole app (light first + dark), Food timeline, Couch to 5K treadmill distance, built-in "ULTIMATE PPL/UL · 2026 low
+   volume" plan. The chalkboard look was dropped. Then the APK.
 1. Hassan: install the v45 APK: Food › Recipes, tap a meal for "Cook it a new way". Then the v44 Couch to 5K run
    with the screen locked (buzzes at each switch?). Optional: free-licensed photos for our recipes (`img/recipes/`).
    Before: install the v42 APK (then switch on Coach in You > Optional extras if wanted).
