@@ -14,6 +14,52 @@ Hassan said this is the last big design change for a while: build it carefully a
   a shortcuts toolbar above the tab bar, food as a 24-hour timeline instead of meal buckets, targets shown as ranges,
   trend charts with 7/14/30/90-day intervals and averages that follow the interval.
 
+## Latest MacroFactor updates (Jan–Nov 2026), checked 2026-12-07
+Sources: MacroFactor Monthly Jan–Nov 2026 and the 2026 Annual Report (Sept 2026). The canvas boards Food, Live workout
+and Shortcuts show these. Build them as part of the screens above.
+- **Food timeline (their Year 6 food-log plan):**
+  - Recipe meals open inside the timeline. A tile with a recipe has "Show ingredients"; the timeline stretches below
+    it, and the hours after it move down while it is open.
+  - Hold and drag an upcoming meal to another time. It snaps to 15 min and changes that day only (`day.meals[id].t`).
+    The plan's `m.time` is unchanged.
+  - "Usual around now": a one-tap suggestion just under the now line. Look at the last 14 days for an item logged
+    within ±45 min of now on ≥3 days, or yesterday's item at this time. Only items that did not break a day qualify:
+    plan meals, free extras, `off:false`. Never suggest something that would reset the challenge. Log = the same item
+    and grams at the current time. A "Copy from another day" row goes in the Log sheet.
+  - The meal sheet (`openMealOpts`) gets a top row: macros of the item, then ★ favourite, Copy to…, Remove.
+- **Shortcuts (their Nov 2025 revamp, the latest for this):** You › Shortcuts.
+  - Choose up to 3 for the row from: Log food, Water, Weigh in, Supplements, Start workout, Couch to 5K run, Recipes,
+    Note. Turning all off hides the row.
+  - The first is the big ink button; colours follow the data colour.
+  - `settings.shortcuts = {today:[…], food:[…], train:[…], body:[…]}`. Defaults: today [food, water, weigh],
+    food [food, water], train [start], body [weigh].
+- **Workouts (MacroFactor Workouts 2026):**
+  - **RIR.** After a set is ticked, "How many more reps could you have done?" shows 0 1 2 3 4+, stored as `s.rir`.
+    It is optional and can be turned off in Train settings (`settings.train.rir`, default on).
+  - **Target in the dose line.** Show the target: "to failure (0 left)" or "stop 1–2 short".
+  - **Tip rule.** The tip uses RIR. At the top of the range with RIR ≤ 1 → add weight. RIR ≥ 3 below the top → add
+    weight now ("this set is too light"). Otherwise +1 rep.
+  - **Progression order:** `settings.train.prog` 'weight' (default) | 'reps' (reps-first, as in their April update).
+  - **Warm-ups fold away.** Once done, warm-ups fold into one line ("1 warm-up done · 25 kg × 10", Show/Hide).
+  - **Skip for today.** The exercise menu gets "Skip today". The skip affects this workout only and is shown struck
+    through with Undo in Coming up. Not counted as a missed workout.
+  - **Plan changes.** The plan-change review at Finish (existing `structOf`/`diffOf`) lists each change ("Swapped X for
+    Y", "+1 set on Z") with a switch per change before "Save to my plan" (their workout changelog).
+  - **Lock-screen notification (APK).** Show the current set ("Set 2 of 2 · 42.5 kg × 8–12") with Set done, then the
+    rest countdown, as now. New option "Rest alert even on silent" (off by default; alarm audio attributes).
+  - **Train › Progress → "Levels".** Per-muscle strength from the existing e1RM/rank code, trend over 8 weeks; nothing
+    new stored.
+- **Weight trend v2 (their beta):** lower-lag trend, e.g. Holt double smoothing over weigh-ins, recalculated when an
+  older weigh-in is added. Option in Body: "Trend uses: weigh-ins only (default) / weigh-ins + my goal rate"
+  (`settings.trend`).
+- **Layouts:** content max-width 560 px, centred, so landscape and tablets look right (their landscape update).
+- **Left out on purpose:**
+  - AI photo or menu logging, the label scanner, AI custom foods and Plate-Stack AI: each needs an AI key in the app,
+    which the agent rules forbid.
+  - Apple Watch / Wear OS.
+  - The expenditure algorithm: the coach sets the plan.
+  - Menstrual-cycle trend.
+
 ## Design system (replace the v41 tokens; keep the token names where they exist)
 - Light first (default theme 'auto' still follows the phone); dark mode matches (see "Today dark" artboard).
 - Light: ground `#EEF0F3`, cards `#FFFFFF`, chip/fields `#E6E9EE`/`#EEF0F3`, ink `#15171C`, muted `#5B616B`,
@@ -131,9 +177,10 @@ muscle; add weight when every set hits the top of the range; keep Couch to 5K ru
 1. Tokens + fonts + nav + shortcuts row (remove #fab), light/dark. 2. Today. 3. Food timeline. 4. Train + live workout +
 2026 plan. 5. Couch to 5K run + distance. 6. Body. 7. You/Journey/sheets/setup restyle. 8. Arabic (RTL mirror: week
 strip and timeline flip; numbers stay LTR) and the tracker mode. Keep every data-act/test hook and data model; this is a
-UI rebuild, not a data migration (only additions: `settings.kcalView`, `settings.timeline`, `c25k.spd`, `km`, `kmSrc`,
-`t` on logs, `split:'lyfta2'`).
+UI rebuild, not a data migration (only additions: `settings.kcalView`, `settings.timeline`, `settings.shortcuts`, `settings.trend`,
+`settings.train.rir`/`prog`/`restLoud`, `s.rir`, `day.meals[id].t`, `c25k.spd`, `km`, `kmSrc`, `t` on logs, `split:'lyfta2'`).
 Bump APP_VERSION + sw.js cache; README; CLAUDE.md "Done in vNN" (replace the v41 tokens section).
-Tests: every tab in light/dark/Arabic/tracker; week strip; kcal flip remembered; timeline placement + now line + ticks;
+Tests: every tab in light/dark/Arabic/tracker; shortcuts on/off; recipe expand; drag a meal (that day only);
+"Usual around now" never offers an off-plan item; RIR chips + tip rule; skip today; warm-up fold; week strip; kcal flip remembered; timeline placement + now line + ticks;
 workout set ticking + rest bar + tip rule; C25K distance maths (W3R2 = 2.67 km, speed change mid-part, pause, reload),
 treadmill override, km saved/totals/undo; Body ranges + averages; 2026 plan card; no red anywhere (grep for red hexes).
