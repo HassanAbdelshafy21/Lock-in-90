@@ -6,7 +6,7 @@ import { trText, addFoodNames } from './i18n.js';
 import * as TR from './train.js';
 import * as RC from './recipes.js';
 import * as HC from './health.js';
-const APP_VERSION = '45.1 · Recipes: spoons and grams';
+const APP_VERSION = '46.1 · Treadmill speeds, drinks';
 import { EX, POSE, figSVG, YT, LINES, FOODS, COACH_MEALS, DEFAULT_SUPPS, COACH_ENC, SLOTS, CARDIO_MODES } from './data.js';
 import { BRANDS, BRAND_BY_CODE } from './brands.js';
 addFoodNames(FOODS); addFoodNames(BRANDS);
@@ -420,8 +420,7 @@ async function shareWeekImage() {
   ];
   cells.forEach(([k, v, s], i) => { const x = 80 + (i % 2) * 470, y = 720 + Math.floor(i / 2) * 190; g.fillStyle = 'rgba(255,255,255,.07)'; rr(g, x, y, 450, 170, 22); g.fill(); g.fillStyle = MUTE; g.font = `500 24px ${MONO}`; g.fillText(k, x + 28, y + 46); g.fillStyle = CREAM; g.font = `700 64px ${DISP}`; g.fillText(v, x + 28, y + 116); g.fillStyle = MUTE; g.font = `400 24px ${BODY}`; g.fillText(s, x + 28, y + 152); });
   const blob = await new Promise(r => cv.toBlob(r, 'image/png')), file = new File([blob], `lock-in-week-${t}.png`, { type: 'image/png' });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `Week ending ${fmt(t)}` }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast('Image saved. Send it from your gallery.');
+  return TR.shareImage(blob, file.name, `Week ending ${fmt(t)}`);
 }
 
 /* ---------- monthly report ---------- */
@@ -451,8 +450,7 @@ async function shareMonthImage(mk) {
   y = 1140; g.fillStyle = '#C9D3E8'; g.font = `500 28px ${F}`; if (m.most.length) g.fillText(`Most trained: ${m.most.join(', ').toLowerCase()}`, 80, y); g.fillText(`Least trained: ${m.least.join(', ').toLowerCase()}`, 80, y + 44);
   g.fillStyle = '#F2B33D'; rr(g, 80, 1240, 250, 64, 32); g.fill(); g.fillStyle = '#14213D'; g.font = `800 30px ${F}`; g.fillText((() => { const R0 = C.computeRun(S.settings, S.days, now()); return R0.tracker ? `${R0.done} in a row` : `Day ${Math.min(R0.dayNum, 90)}`; })(), 112, 1283);
   const blob = await new Promise(r => cv.toBlob(r, 'image/png')), file = new File([blob], `lock-in-${mk}.png`, { type: 'image/png' });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${monthName(mk)} on Locked In` }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast('Image saved. Send it from your gallery.');
+  return TR.shareImage(blob, file.name, `${monthName(mk)} on Locked In`);
 }
 
 /* ---------- start over (choose what to clear) ---------- */
@@ -914,8 +912,7 @@ async function shareCard() {
   [[String(c.streak), 'STREAK'], [L(c.water) + ' L', 'WATER'], [kc(c.prot) + ' g', 'PROTEIN']].forEach(([v, k], i) => { const x = 90 + i * 320; g.fillStyle = CREAM; g.font = `700 78px ${DISP}`; g.fillText(v, x, 1262); g.fillStyle = MUTE; g.font = `500 26px ${MONO}`; g.fillText(k, x, 1300); });
   const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
   const file = new File([blob], `lock-in-day-${c.day}.png`, { type: 'image/png' });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: R.tracker ? `All my goals done today. ${c.streak} in a row.` : `Day ${c.day} of 90 locked in.` }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast('Image saved. Post it from your gallery.');
+  return TR.shareImage(blob, file.name, R.tracker ? `All my goals done today. ${c.streak} in a row.` : `Day ${c.day} of 90 locked in.`);
 }
 function commitHTML(R, d, date) {
   const n = now();
@@ -1731,7 +1728,7 @@ function openSheet(scope) {
   $('sheet').innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Add food"><div class="spread"><h2>Add food</h2><button class="x" data-act="closesheet" aria-label="Close">×</button></div>
   <input class="in" id="fs-q" placeholder="Search foods or brands (English or عربي)" autocomplete="off">
   <div class="fchips" id="fs-chips" role="group" aria-label="Show"></div>
-  <div class="row"><button class="btn small mbb" data-act="mealbuild">🍔 Add a meal</button><button class="btn small" data-act="scan">Scan barcode</button><button class="btn small" data-act="custom">From a label</button><button class="btn small" data-act="recipe">New recipe</button></div>
+  <div class="row"><button class="btn small mbb" data-act="mealbuild">🍔 Add a meal</button><button class="btn small" data-act="scan">Scan barcode</button><button class="btn small" data-act="custom">From a label</button><button class="btn small" data-act="recipe">New recipe</button><button class="btn small" data-act="recipe" data-v="drink">☕ My own drink</button></div>
   <div id="fs-body"></div></div>`;
   $('fs-q').addEventListener('input', () => { if (SH && SH.recipe) SH.recipeAdd = true; if (SH && SH.mb) SH.mbAdd = true; SH.usda = []; SH.offr = []; SH.offMsg = ''; sheetSearch(); });
   sheetSearch();
@@ -1969,7 +1966,7 @@ const ADDINS = [
 ];
 const FATS = [{ k: 'ghee', label: 'Ghee' }, { k: 'oil', label: 'Oil' }, { k: 'olive_oil', label: 'Olive oil' }, { k: 'butter', label: 'Butter' }, { k: 'spray', label: 'Spray', u: 's', g: 0.75 }];
 const COOKABLE = new Set(['chicken_breast', 'chicken_thigh', 'beef_lean', 'beef_mince', 'kofta', 'liver', 'salmon', 'tilapia', 'shrimp', 'egg', 'egg_fried', 'egg_white', 'turkey', 'tuna_water', 'areesh', 'rice_white', 'rice_brown', 'pasta', 'oats', 'potato', 'sweet_potato', 'lentils', 'foul', 'chickpeas', 'salad', 'tomato', 'carrot', 'broccoli', 'green_beans', 'zucchini', 'spinach', 'molokhia', 'vegetable_stew']);
-const canAddIns = f => !!f && (['coffee', 'coffee_instant', 'tea', 'green_tea'].includes(f.id) || (!!f.drink && (f.per.k || 0) <= 60 && /coffee|tea|nescaf|espresso|latte|cappuccino|americano|قهوة|شاي|نسكافيه|كابتشينو|لاتيه/i.test(f.name + ' ' + (f.ar || ''))));
+const canAddIns = f => !!f && (['coffee', 'coffee_instant', 'tea', 'green_tea', 'hot_choc'].includes(f.id) || (!!f.drink && (f.per.k || 0) <= 60 && /coffee|tea|nescaf|espresso|latte|cappuccino|americano|قهوة|شاي|نسكافيه|كابتشينو|لاتيه/i.test(f.name + ' ' + (f.ar || ''))));
 const canCook = f => !!f && !f.drink && (COOKABLE.has(f.id) || ((f.src === 'custom' || f.src === 'usda') && !f.recipe));
 const fatTsp = () => +(S.settings && S.settings.fatTsp) || 4.5;
 const fatG = (fk, n) => { const F = FATS.find(x => x.k === fk); return F && F.g ? n * F.g : n * fatTsp(); };
@@ -2167,6 +2164,7 @@ function drawMealBuild() {
   <div class="row"><button class="btn primary grow" data-act="mbsave" ${mb.items.length ? '' : 'disabled'}>${mb.edit ? 'Save changes' : `Add ${esc((mb.name || 'meal').trim().toLowerCase() || 'meal')}`}</button><button class="btn ghost" data-act="mbcancel">Cancel</button></div></div>`;
 }
 function drawRecipe() {
+  if (SH.recipe.drink) return drawDrinkRecipe();
   const r = SH.recipe, sumG = r.items.reduce((s, it) => s + (it.g || 0), 0), tot = C.sumItems(r.items), W = r.total || sumG;
   const per = W ? { k: tot.k / W * 100, p: tot.p / W * 100 } : { k: 0, p: 0 };
   $('fs-body').innerHTML = `<div class="picked"><b>New recipe</b><p class="hint">Add every ingredient with the amount that went into the pot, then weigh the finished dish. You can then log any portion of it in grams.</p>
@@ -2176,6 +2174,21 @@ function drawRecipe() {
   <div class="form"><label>Finished dish weight (g)<input class="in" id="rc-w" type="number" inputmode="decimal" placeholder="${sumG ? C.round(sumG) : 'weigh the pot'}" value="${r.total || ''}"></label><label>Servings (optional)<input class="in" id="rc-s" type="number" inputmode="numeric" min="1" placeholder="e.g. 4" value="${r.serv || ''}"></label></div>
   <p class="hint num" id="rc-sum">${r.items.length ? `Whole dish ${kc(tot.k)} kcal · ${kc(tot.p)} g protein · per 100 g: ${kc(per.k)} kcal, ${C.round(per.p, 1)} g protein` : ''}</p>
   <div class="row"><button class="btn primary grow" data-act="rcsave">Save recipe</button><button class="btn ghost" data-act="rccancel">Cancel</button></div></div>`;
+}
+/* your own drink (v46.1): what goes into one cup, the way you make it; saved to your foods as a drink that counts toward water */
+function drinkTot(r) {
+  if (!r.items.length) return '';
+  const ml = r.items.reduce((s, it) => s + (it.g || 0), 0), tot = C.sumItems(r.items);
+  return `<div class="mbtot"><b class="num">${kc(tot.k)} kcal</b><span class="mbsub">One cup · about ${Math.round(ml)} ml</span><div class="mac4 num"><div><b>${C.round(tot.p, 1)} g</b><span>protein</span></div><div><b>${C.round(tot.c, 1)} g</b><span>carbs</span></div><div><b>${C.round(tot.f, 1)} g</b><span>fat</span></div><div><b>${Math.round(ml)} ml</b><span>toward water</span></div></div></div>`;
+}
+function drawDrinkRecipe() {
+  const r = SH.recipe;
+  $('fs-body').innerHTML = `<div class="picked rcdrink"><b>My own drink</b><p class="hint">Add what goes into one cup, the way you make it: milk, cocoa, sugar… The app adds up the calories and saves it to your foods.</p>
+  <label class="full-note">Drink name<input class="in" id="rc-n" maxlength="60" placeholder="e.g. My hot chocolate" value="${esc(r.name)}"></label>
+  <div class="items">${r.items.length ? r.items.map((it, i) => { const m = C.itemMacros(it); return `<div class="itm"><div class="nm">${esc(it.name)}<small>${it.su ? `<span>${esc(amountTxt(it))}</span> · ` : ''}<span>${kc(m.k)} kcal</span></small></div><label class="g"><input type="number" inputmode="decimal" min="0" step="any" value="${C.round(it.g, 1)}" data-rcg="${i}" aria-label="${esc(it.name)} amount">${C.isDrink(it) ? 'ml' : 'g'}</label><button class="x" data-act="rcrm" data-v="${i}" aria-label="Remove ${esc(it.name)}">×</button></div>`; }).join('') : '<p class="hint">No ingredients yet. Start with the milk or water.</p>'}
+  <button class="btn small" data-act="rcadd">+ Add ingredient</button></div>
+  <div id="rc-dtot">${drinkTot(r)}</div>
+  <div class="row"><button class="btn primary grow" data-act="rcsave">Save drink</button><button class="btn ghost" data-act="rccancel">Cancel</button></div></div>`;
 }
 /* add a food from its label: per 100 g or per serving, sodium or salt, your own servings, a typo check, optional camera reading */
 const CF_FIELDS = [['k', 'Calories', 'kcal'], ['p', 'Protein', 'g'], ['c', 'Carbs', 'g'], ['f', 'Fat', 'g'], ['na', 'Sodium', 'mg'], ['salt', 'or Salt', 'g'], ['sug', 'Sugar', 'g'], ['sat', 'Saturated fat', 'g'], ['fib', 'Fiber', 'g'], ['pot', 'Potassium', 'mg'], ['ca', 'Calcium', 'mg']];
@@ -2452,7 +2465,7 @@ document.addEventListener('click', async ev => {
     else { dd.meals = dd.meals || {}; const cur = dd.meals[mb.where] || {}; dd.meals[mb.where] = { status: mb.counts === 'cheat' ? 'cheat' : mb.counts === 'off' ? 'off' : 'swap', items: [item], note: cur.note || '' }; delete item.cheat; if (dd.skip) delete dd.skip[mb.where]; saveDay(D); }
     closeSheet(); toast(mb.counts === 'cheat' ? 'Added as your free cheat meal. The day still counts.' : `Added ${item.name}.`); return draw();
   }
-  if (act === 'recipe') { SH.recipe = { name: '', items: [], total: null, serv: null }; SH.recipeAdd = false; SH.picked = null; $('fs-q').value = ''; return drawRecipe(); }
+  if (act === 'recipe') { SH.recipe = { name: '', items: [], total: null, serv: null, ...(v === 'drink' ? { drink: true } : {}) }; SH.recipeAdd = false; SH.picked = null; $('fs-q').value = ''; return drawRecipe(); }
   if (act === 'rcadd') { SH.recipeAdd = true; SH.picked = null; $('fs-q').value = ''; sheetSearch(); $('fs-q').focus(); return; }
   if (act === 'rcback') { SH.recipeAdd = false; SH.picked = null; $('fs-q').value = ''; return drawRecipe(); }
   if (act === 'rccancel') { SH.recipe = null; SH.recipeAdd = false; $('fs-q').value = ''; return sheetSearch(); }
@@ -2461,14 +2474,14 @@ document.addEventListener('click', async ev => {
     const r = SH.recipe, name = (r.name || '').trim();
     if (!name) return toast('Give the recipe a name.');
     if (!r.items.length) return toast('Add at least one ingredient.');
-    const sumG = r.items.reduce((s, it) => s + (it.g || 0), 0), W = r.total || sumG, tot = C.sumItems(r.items);
-    if (!W) return toast('Enter the finished dish weight.');
-    const units = []; if (r.serv > 1) units.push(['serving', C.round(W / r.serv)]); units.push(['whole dish', C.round(W)]);
+    const sumG = r.items.reduce((s, it) => s + (it.g || 0), 0), W = r.drink ? sumG : r.total || sumG, tot = C.sumItems(r.items);
+    if (!W) return toast(r.drink ? 'Add an amount for each ingredient.' : 'Enter the finished dish weight.');
+    const units = []; if (r.drink) units.push(['cup', C.round(W)]); else { if (r.serv > 1) units.push(['serving', C.round(W / r.serv)]); units.push(['whole dish', C.round(W)]); }
     const per = { k: tot.k / W * 100, p: tot.p / W * 100, c: tot.c / W * 100, f: tot.f / W * 100 };
     C.MICROS.forEach(({ k }) => { let sum = 0, ok = true; r.items.forEach(it => { const m = microOf(it, k); if (m) sum += m.v * (it.g || 0) / 100; else if ((it.per.k || 0) > 5) ok = false; }); if (ok) per[k] = C.round(sum / W * 100, 2); });
-    const f = { id: 'c' + Date.now().toString(36), name: name.slice(0, 60), per, units, src: 'custom', recipe: r.items.map(it => ({ name: it.name, g: it.g })), drink: false };
+    const f = { id: 'c' + Date.now().toString(36), name: name.slice(0, 60), per, units, src: 'custom', recipe: r.items.map(it => ({ name: it.name, g: it.g })), drink: !!r.drink };
     saveFood(f);
-    SH.recipe = null; SH.recipeAdd = false; toast('Recipe saved to your foods.'); return pickFood(f);
+    SH.recipe = null; SH.recipeAdd = false; toast(f.drink ? 'Drink saved to your foods.' : 'Recipe saved to your foods.'); return pickFood(f);
   }
   if (act === 'cfsave') return cfSave();
   if (act === 'pick') { const [src, i] = v.split(':'), f = (src === 'usda' ? SH.usda : src === 'off' ? SH.offr : SH.results)[+i]; if (f) pickFood(f); return; }
@@ -2485,7 +2498,7 @@ document.addEventListener('click', async ev => {
     SH.mb.items.push(item); SH.picked = null; SH.mbAdd = false; $('fs-q').value = ''; return drawMealBuild();
   }
   if (act === 'addpicked' && SH.recipe && SH.recipeAdd) {
-    const f = SH.picked; SH.recipe.items.push({ fid: f.id, name: f.name, g: C.round(SH.g, 1), per: { ...f.per }, ...(f.like ? { like: f.like } : {}) });
+    const f = SH.picked; const u = SH.u >= 0 ? unitsOf(f)[SH.u] : null; SH.recipe.items.push({ fid: f.id, name: f.name, g: C.round(SH.g, 1), per: { ...f.per }, ...(f.like ? { like: f.like } : {}), ...(u ? { su: u[0], sq: SH.q || 1 } : {}), ...(SH.drink ? { drink: true } : {}) });
     SH.picked = null; SH.recipeAdd = false; $('fs-q').value = ''; return drawRecipe();
   }
   if (act === 'addpicked') {
@@ -2687,7 +2700,8 @@ document.addEventListener('input', ev => {
   if (t.id === 'so-type' && S.so) { S.so.typed = t.value; const bt = $('so-go'); if (bt) bt.disabled = t.value.trim().toUpperCase() !== 'DELETE'; return; }
   if (SH && SH.recipe && (t.id === 'rc-n' || t.id === 'rc-w' || t.id === 'rc-s' || t.dataset.rcg)) {
     const r = SH.recipe;
-    if (t.id === 'rc-n') r.name = t.value; else if (t.id === 'rc-w') r.total = parseFloat(t.value) || null; else if (t.id === 'rc-s') r.serv = parseInt(t.value, 10) || null; else r.items[+t.dataset.rcg].g = Math.max(0, parseFloat(t.value) || 0);
+    if (t.id === 'rc-n') r.name = t.value; else if (t.id === 'rc-w') r.total = parseFloat(t.value) || null; else if (t.id === 'rc-s') r.serv = parseInt(t.value, 10) || null; else { const it = r.items[+t.dataset.rcg]; it.g = Math.max(0, parseFloat(t.value) || 0); delete it.su; delete it.sq; }
+    if (r.drink) { const el = $('rc-dtot'); if (el) el.innerHTML = drinkTot(r); return; }
     const sumG = r.items.reduce((s, it) => s + (it.g || 0), 0), tot = C.sumItems(r.items), W = r.total || sumG, el = $('rc-sum');
     if (el && r.items.length) el.textContent = `Whole dish ${kc(tot.k)} kcal · ${kc(tot.p)} g protein · per 100 g: ${kc(W ? tot.k / W * 100 : 0)} kcal, ${C.round(W ? tot.p / W * 100 : 0, 1)} g protein`;
     return;

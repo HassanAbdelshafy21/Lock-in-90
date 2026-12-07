@@ -201,11 +201,60 @@ the plan, water and supplements don't reset; a closed day that didn't break coun
   spinach, lettuce, cottage cheese; avocado's unit is now "avocado" 160 g. Arabic keeps "2¼" left-to-right (LRI/PDI).
   "Fits my plan" and all matching read the plan for the day being edited, so a plan change shows at once.
 
+## Done in v46 (2026-12-05): one session (lifting, then cardio), jump rope, the session summary
+- Hassan asked: Finish after the lifts goes straight into the cardio, both in one session; Couch to 5K 3 days a week and
+  jump rope the other 2, chosen per workout; a detailed, shareable summary better than Hevy's and Lyfta's.
+- Cardio per workout: `routine.after` = 'main' (the cardio program: Couch to 5K / stamina / own) | 'rope' | 'none'. Not set:
+  with Couch to 5K, runs and rope alternate down the plan (≤3 runs, so a rest day sits between runs), else 'main'
+  (`afterOf`). Edited in Train › Cardio after lifting ("After each workout" rows, warns about back-to-back runs) and in
+  each workout's ⋯ menu. A started workout can change it for today only: `wo.after` (also 'own'); `wo.cdSkip` = skipped.
+- The session: the live workout ends with a "After lifting" card (what, minutes, run/walk bar, today's choice); the button
+  says "Finish lifting, start cardio". `finishWorkout` → (update-workout question) → `afterLift` → `openCardioStep`
+  ("<name>: now cardio": Lifting done + the block + "Something else today?" + Skip). Logging any cardio (run, rope, stamina,
+  own) then opens the summary; the run/rope done screen has "See the full session".
+- Jump rope: our own 8-week plan, 2 sessions a week (`ROPE_W`: 8×30 s on/30 off … 5×3 min/60 s), 2 min warm-up without the
+  rope, 2 min cool-down. `settings.train.rope` {week, ses, log, ask, repeat}. Runs on the Couch to 5K run screen (`RUN.k =
+  'rope'`: JUMP/REST, rounds, tips, same native notification). Day entry: `{mode:'Jump rope · W1 S1', min, kind:'intervals',
+  src:'finisher', jump (s), rounds, rope:{w,s}}`; removing it moves the plan back (`c25kUndone`). Couch to 5K entries now
+  also keep `run` (seconds run). Cardio tab has a jump rope card for other days.
+- Summary (`summaryHTML`, full sheet): workout number, date and time span; one session bar (lifting amber, then the cardio's
+  own run/walk or jump/rest parts as done); tiles time (lifting + cardio), volume (± % vs the same workout last time),
+  sets/reps, records; records list with what each beat (heaviest weight, est. 1RM, best set kg×reps, most reps/longest hold);
+  every exercise with all sets (W/D/F, best set outlined, RPE), tag vs last time or "First time"; cardio details; body map +
+  sets per muscle for this session; strength rank and points gained; next time and its cardio; sticky Share / Done.
+- Share (`openShare`/`cardCanvas`): canvas 1080×1920 (Story) or 1080×1350 (Post); Full workout or Big numbers; Dark, Light,
+  My photo (picked on the phone, never uploaded, dark gradient over it) or See-through PNG (Hevy has this) for overlaying
+  in Instagram/Snapchat. Arabic: labels via `trText`, mirrored layout, numbers isolated (FSI/PDI).
+- Fix: the WebView has no Web Share API and ignores downloads, so share images never left the APK. `WorkoutNotif.shareImage`
+  ({data base64, name, text, save}) opens Android's share sheet through the FileProvider, or saves to Pictures/Locked In
+  (Android 10+). `TR.shareImage` is used by the session card and the old day, week and month cards in app.js.
+- Tests (scratchpad): run5 in the real app, English 30 and Arabic 31 checks (cardio card, menu, live card, finish → step,
+  rope timer, plan moves, summary contents, share variants, no untranslated text); Couch to 5K suites 48/10 and recipes
+  42/15 still pass (only the known favicon 404). Not yet tried on the phone.
+
+## Done in v46.1 (2026-12-05): treadmill speeds, electrolyte drinks, your own drink
+- Treadmill speeds for Couch to 5K (only when "Where you run" = Treadmill): `c25k.spd` {e, w, r} in km/h (defaults 5.0 /
+  5.5 / 7.5, steps of 0.5), always shown in km/h and mph. Set in Train › Cardio after lifting and in the run block; the run
+  screen shows the current part's speed big with −/+ (saves for next time), "Treadmill to X" for the next part, and the
+  notification title/body carry it. Incline 1% tip. Run entries keep `km` (worked out from the parts done × speeds) and
+  `spd` {r, w}; done screen and summary show "About X km". After Easy / Too hard the done screen offers run speed ±0.5
+  (a button, never automatic).
+- Electrolyte drinks in Egyptian brands (`el_*`, drinks, count toward water, search "electrolytes"/"الكتروليت"): Powerade,
+  Powerade Zero, Gatorade, Gatorade Zero, Prime Hydration, Liquid I.V., rehydration salts (Rehydran/Lohydran, WHO formula).
+  No Egyptian label online: Gulf/UK or US labels, each with a "compare with your bottle" note.
+- Food: corn starch added; "Hot chocolate, home-made" (Hassan's recipe: 1.5 tbsp cocoa, 0.5 tbsp corn starch, 250 ml
+  full-fat milk = 192 kcal a mug; sugar/honey add-ins). New "☕ My own drink" in the food search: the recipe builder in drink
+  mode (`SH.recipe.drink`): ingredients for one cup keep their tbsp/cup, live totals, saved as a drink with a "cup" unit.
+  Recipe ingredients now keep their unit (su/sq) and drink flag.
+- Tests (scratchpad h/spd.mjs 11/11 en+ar, h/drink.mjs 12/12 en+ar).
+
 ## Next steps
 0. Build `docs/redesign-2026.md` (approved canvas linked there, Train option A): MacroFactor-inspired redesign of the
    whole app (light first + dark), Food timeline, Couch to 5K treadmill distance, built-in "ULTIMATE PPL/UL · 2026 low
    volume" plan. The chalkboard look was dropped. Then the APK.
-1. Hassan: install the v45 APK: Food › Recipes, tap a meal for "Cook it a new way". Then the v44 Couch to 5K run
+1. Hassan: install the v46.1 APK: set your treadmill speeds (Train › Cardio after lifting), make your hot chocolate with
+   "☕ My own drink" if your milk differs. Then do a workout, Finish → cardio → summary → Share (try Save image and Instagram). Check the
+   suggested run/rope split in Train › Cardio after lifting. Then the v45 Recipes and the v44 Couch to 5K run
    with the screen locked (buzzes at each switch?). Optional: free-licensed photos for our recipes (`img/recipes/`).
    Before: install the v42 APK (then switch on Coach in You > Optional extras if wanted).
    Earlier: install the v38 APK, turn on notifications (Me > Reminders), try a workout with the screen locked, allow

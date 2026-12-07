@@ -216,7 +216,7 @@ export function dayTotals(settings, day) {
 }
 
 /* drinks: anything you drink that you log in a meal or as an extra counts toward water (1 g ≈ 1 ml) */
-export const DRINK_IDS = ['coffee', 'coffee_instant', 'coffee_milk', 'tea', 'green_tea', 'cola', 'cola_zero', 'sparkling', 'juice_orange', 'milk_skim', 'milk_full', 'sahlab', 'karkade', 'qasab', 'sobia', 'tamr_hindi'];
+export const DRINK_IDS = ['coffee', 'coffee_instant', 'coffee_milk', 'tea', 'green_tea', 'cola', 'cola_zero', 'sparkling', 'juice_orange', 'milk_skim', 'milk_full', 'sahlab', 'karkade', 'qasab', 'sobia', 'tamr_hindi', 'hot_choc'];
 export const isDrink = it => !!it && (it.drink === true || (it.drink !== false && DRINK_IDS.includes(it.fid)));
 export function drinkMl(day) {
   if (!day) return 0;

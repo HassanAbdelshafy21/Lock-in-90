@@ -57,6 +57,42 @@ public class WorkoutNotifPlugin extends Plugin {
 
     @PluginMethod public void clear(PluginCall call) { WorkoutService.stop(getContext()); call.resolve(); }
 
+    /** Share a PNG (base64 "data") through Android's share sheet, or save it to Pictures/Locked In ("save": true, Android 10+).
+     *  The WebView has no Web Share API and ignores downloads, so share images go through here. */
+    @PluginMethod public void shareImage(PluginCall call) {
+        String data = call.getString("data", ""), name = call.getString("name", "locked-in.png").replaceAll("[^A-Za-z0-9._-]", "_"), text = call.getString("text", "");
+        boolean save = Boolean.TRUE.equals(call.getBoolean("save", false));
+        try {
+            byte[] bytes = android.util.Base64.decode(data, android.util.Base64.DEFAULT);
+            Context c = getContext();
+            if (save) {
+                if (Build.VERSION.SDK_INT < 29) { call.reject("old android"); return; }
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name);
+                v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png");
+                v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Locked In");
+                android.net.Uri uri = c.getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) { call.reject("no uri"); return; }
+                try (java.io.OutputStream o = c.getContentResolver().openOutputStream(uri)) { o.write(bytes); }
+                call.resolve(); return;
+            }
+            java.io.File dir = new java.io.File(c.getCacheDir(), "share"); dir.mkdirs();
+            java.io.File f = new java.io.File(dir, name);
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(bytes); }
+            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", f);
+            android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            send.setType("image/png");
+            send.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+            if (!text.isEmpty()) send.putExtra(android.content.Intent.EXTRA_TEXT, text);
+            send.setClipData(android.content.ClipData.newRawUri("", uri));
+            send.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            android.content.Intent chooser = android.content.Intent.createChooser(send, null);
+            chooser.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getActivity().startActivity(chooser);
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
     // status and navigation bar icons: dark on the light theme, light on the dark one (the app draws edge to edge)
     @PluginMethod public void bars(PluginCall call) {
         final boolean light = Boolean.TRUE.equals(call.getBoolean("light", false));

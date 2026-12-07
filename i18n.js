@@ -1,6 +1,62 @@
 // Arabic translations for Locked In. Keys are the English UI text; numbers are written as {n} and filled in order.
 // Used by the app (on screen) and the cloud job (notifications). No DOM access here.
 export const AR = {
+  // v46.1: treadmill speeds for Couch to 5K
+  "Treadmill speed": "سرعة المشاية", "{n} km/h": "{n} كم/س", "{n} mph": "{n} ميل/س", "Slower": "أبطأ", "Treadmill to": "المشاية على", "About {n} km": "حوالي {n} كم", "Next run:": "الجري الجاي:",
+  "Set the incline to {n}%: it feels closer to running outside.": "خلّي الميل {n}%: بيبقى أقرب للجري برّه.", "Run slow enough to talk. Can’t say a full sentence? Go {n} slower.": "اجري بسرعة تقدر تتكلم فيها. مش قادر تقول جملة كاملة؟ نزّل {n}.",
+  "Run faster next time": "اجري أسرع المرة الجاية", "Run slower next time": "اجري أبطأ المرة الجاية",
+  // v46.1: your own drink, electrolyte drinks
+  "☕ My own drink": "☕ مشروبي الخاص", "My own drink": "مشروبي الخاص", "Drink name": "اسم المشروب", "e.g. My hot chocolate": "مثلًا الهوت شوكليت بتاعي", "Save drink": "احفظ المشروب", "Drink saved to your foods.": "المشروب اتحفظ في أطعمتك.",
+  "Add what goes into one cup, the way you make it: milk, cocoa, sugar… The app adds up the calories and saves it to your foods.": "ضيف اللي بيدخل في كوباية واحدة زي ما بتعملها: لبن، كاكاو، سكر… التطبيق بيجمع السعرات ويحفظها في أطعمتك.",
+  "No ingredients yet. Start with the milk or water.": "لسه مفيش مكونات. ابدأ باللبن أو المية.", "One cup · about {n} ml": "كوباية واحدة · حوالي {n} مل", "toward water": "من المية", "Add an amount for each ingredient.": "اكتب كمية لكل مكون.",
+  "Corn starch": "نشا ذرة", "ml": "مل", "{n} ml": "{n} مل", "Hot chocolate, home-made (cocoa, corn starch, milk)": "هوت شوكليت بيتي (كاكاو ونشا ولبن)",
+  "One mug: {n} tbsp cocoa, {n} tbsp corn starch, {n} ml full-fat milk, no sugar. Add sugar or honey below. Different milk? Make your own drink.": "مج واحد: {n} معلقة كبيرة كاكاو، {n} معلقة كبيرة نشا، {n} مل لبن كامل الدسم، من غير سكر. ضيف سكر أو عسل تحت. لبن مختلف؟ اعمل مشروبك الخاص.",
+  "From the Gulf and UK label of this drink (no Egyptian label online). Compare with your bottle.": "من ملصق المشروب ده في الخليج وبريطانيا (مفيش ملصق مصري أونلاين). قارن بالزجاجة اللي معاك.",
+  "From the US label. Compare with your bottle.": "من الملصق الأمريكي. قارن بالزجاجة اللي معاك.", "From the US label of Powerade Zero. Compare with your bottle.": "من الملصق الأمريكي لباوريد زيرو. قارن بالزجاجة اللي معاك.",
+  "Worked out from the WHO rehydration formula, which Rehydran and Lohydran follow. Check the leaflet for how much water.": "محسوب من تركيبة منظمة الصحة العالمية لمحلول الجفاف، وريهيدران ولوهيدران ماشيين عليها. شوف النشرة لكمية المية.",
+  // v46: one session (lifting, then cardio), cardio per workout, jump rope, the session summary and share image
+  "{n} kg × {n}": "⁦{n} كجم⁩ × {n}", "JUMP": "نط", "REST": "راحة", "WARM-UP": "إحماء", "COOL-DOWN": "تهدئة", "Jump": "نط", "Cool-down": "تهدئة",
+  "Then jump {n}:{n}": "وبعدها نط {n}:{n}", "Then rest {n}:{n}": "وبعدها راحة {n}:{n}",
+  "Round {n} of {n}": "الجولة {n} من {n}", "{n} of {n} rounds done": "{n} من {n} جولات خلصت",
+  "Jump rope · Week {n} · Session {n}": "نط الحبل · الأسبوع {n} · الحصة {n}", "Jump rope · Week {n} · Session {n} of {n}": "نط الحبل · الأسبوع {n} · الحصة {n} من {n}", "Jump rope · Week {n} · Session {n} is still next": "نط الحبل · الأسبوع {n} · الحصة {n} لسه الجاية",
+  "Easy bounce on the balls of your feet and arm circles. No rope yet.": "نطّ خفيف على مشط رجلك ولفّ دراعاتك. من غير الحبل لسه.", "Walk it off, then stretch your calves and shins.": "اتمشّى شوية، وبعدها اعمل إطالة للسمانة والقصبة.",
+  "Your phone buzzes at every switch: two long buzzes = jump, one short = rest. It keeps going with the screen off.": "موبايلك بيهتز عند كل تبديل: هزتين طوال = نط، هزة قصيرة = راحة. بيكمّل والشاشة مقفولة.",
+  "Your phone buzzes at every switch: two long buzzes = jump, one short = rest. Keep this screen on: a website can’t time you with the screen off.": "موبايلك بيهتز عند كل تبديل: هزتين طوال = نط، هزة قصيرة = راحة. خلّي الشاشة شغالة: الموقع مايقدرش يحسب الوقت والشاشة مقفولة.",
+  "Count this session?": "نحسب الحصة دي؟", "Jump rope done": "نط الحبل خلص", "Jump rope done · open Locked In to save it": "نط الحبل خلص · افتح Locked In عشان تحفظه",
+  "jumping": "نط", "rounds": "جولات", "Saved as {n} min of cardio for today. It counts for your cardio score.": "اتسجّلت {n} دقيقة كارديو النهارده. بتتحسب في نقط الكارديو.",
+  "{n} of {n} sessions done": "{n} من {n} حصص خلصت", "{n} of {n} sessions · Week {n}": "{n} من {n} حصص · الأسبوع {n}", "Finished · {n} of {n} sessions": "خلصت · {n} من {n} حصص",
+  "Nice. If the next one feels easy too, you can move up a week.": "حلو. لو الجاية كمان سهلة، ممكن تطلع أسبوع.", "That is the effort it wants: breathing hard by the last round, but you could keep going.": "ده المجهود المطلوب: نفسك عالي في آخر جولة، بس تقدر تكمّل.", "Fine to repeat this week. Trip-ups are normal: start again straight away, they still count.": "عادي تعيد الأسبوع ده. التعثر طبيعي: ابدأ تاني على طول، وبتتحسب برضه.",
+  "You finished the plan: {n} rounds of {n} minutes.": "خلصت الخطة: {n} جولات {n} دقايق.", "Next: Week {n} · Session {n}, after one of your rope workouts.": "الجاي: الأسبوع {n} · الحصة {n}، بعد تمرين من تمارين الحبل.",
+  "See the full session": "شوف الحصة كلها", "Undo: don’t save this session": "تراجع: ماتحفظش الحصة دي",
+  "Cardio after lifting · Jump rope": "كارديو بعد الحديد · نط الحبل", "Jump rope · {n} rounds of {n} min": "نط الحبل · {n} جولات {n} دقايق", "Week {n} · Session {n} of {n}": "الأسبوع {n} · الحصة {n} من {n}",
+  "{n} min · you jump {n} min of it": "{n} دقيقة · بتنط {n} دقيقة منهم", "2 min warm-up, then": "إحماء دقيقتين، وبعدها", "2 min cool-down. Tripped? Start again, it still counts.": "تهدئة دقيقتين. اتعثرت؟ ابدأ تاني، بتتحسب برضه.",
+  "jump {n} s · rest {n} s, {n} rounds": "نط {n} ث · راحة {n} ث، {n} جولات", "jump {n} min · rest {n} s, {n} rounds": "نط {n} د · راحة {n} ث، {n} جولات",
+  "▶ Start jump rope": "▶ ابدأ نط الحبل", "▶ Start jump rope now": "▶ ابدأ نط الحبل دلوقتي", 
+  "Our own plan: short rounds first, so your calves and shins get used to it.": "خطتنا: جولات قصيرة الأول، عشان السمانة والقصبة يتعودوا.",
+  "{n} rounds: jump {n} s, rest {n} s · {n} min": "{n} جولات: نط {n} ث، راحة {n} ث · {n} دقيقة", "{n} rounds: jump {n} min, rest {n} s · {n} min": "{n} جولات: نط {n} د، راحة {n} ث · {n} دقيقة",
+  "Change cardio": "غيّر الكارديو", "Jump rope · finished": "نط الحبل · خلص", "Jumped before? Start later.": "نطيت قبل كده؟ ابدأ من أسبوع متأخر.",
+  "Session in progress": "حصة شغالة", "Open it": "افتحها", "Jump rope · {n} of {n} sessions": "نط الحبل · {n} من {n} حصص", "{n} rounds of {n} min": "{n} جولات {n} دقايق",
+  "It comes up after your rope workouts. On another day, start it here.": "بيظهر بعد تمارين الحبل. في يوم تاني، ابدأه من هنا.",
+  "Rope": "حبل", "No cardio": "من غير كارديو", "Other cardio": "كارديو تاني", "Stamina cardio": "كارديو التحمل", "Your own cardio": "الكارديو بتاعك",
+  "Jump rope · {n} × {n} min": "نط الحبل · {n} × {n} دقايق", "After each workout": "بعد كل تمرين", "suggested": "مقترح",
+  "Couch to 5K wants 3 runs a week with a rest day between them, so runs and jump rope take turns. Change any of them.": "Couch to 5K عايز 3 جريات في الأسبوع وبينهم يوم راحة، فالجري ونط الحبل بيتبادلوا. غيّر أي واحد فيهم.",
+  "Pick what comes after each workout.": "اختار إيه اللي ييجي بعد كل تمرين.",
+  "Once through your plan: {n} runs and {n} jump rope.": "في لفة كاملة على خطتك: {n} جريات و{n} نط حبل.", "Once through your plan: {n} run and {n} jump rope.": "في لفة كاملة على خطتك: جرية {n} و{n} نط حبل.", "Once through your plan: {n} cardio and {n} jump rope.": "في لفة كاملة على خطتك: {n} كارديو و{n} نط حبل.",
+  "easy cardio or jump rope": "كارديو سهل أو نط حبل", "After lifting": "بعد الحديد", "No cardio today": "مفيش كارديو النهارده", "{n} min · starts when you finish lifting": "{n} دقيقة · بيبدأ لما تخلص الحديد", "Cardio done ✓": "الكارديو خلص ✓",
+  "Finish lifting, start cardio": "خلّص الحديد، وابدأ الكارديو", "Lifting done": "الحديد خلص", "Something else today?": "حاجة تانية النهارده؟", "Skip cardio today": "من غير كارديو النهارده",
+  "You ran yesterday. Couch to 5K wants a rest day between runs, so today could be jump rope or easy cardio. Your call.": "إنت جريت امبارح. Couch to 5K عايز يوم راحة بين الجريات، فالنهارده ممكن نط حبل أو كارديو سهل. القرار ليك.", "Jump rope instead": "نط حبل بدلها",
+  "Cardio after": "الكارديو بعده", "Week {n} starts again from Session {n}.": "الأسبوع {n} هيبدأ تاني من الحصة {n}.",
+  "Workout {n}": "التمرين رقم {n}", "{n} workouts this week": "{n} تمارين الأسبوع ده", "lifting + cardio": "حديد + كارديو", "{n} reps": "{n} عدة",
+  "Records": "أرقام قياسية", "new best": "رقم جديد", "new bests": "أرقام جديدة", "first workout": "أول تمرين", "none today": "مفيش النهارده", 
+  "Heaviest weight": "أتقل وزن", "Best estimated 1-rep max": "أحسن أقصى عدة واحدة متوقعة", "Best set (kg × reps)": "أحسن مجموعة (كجم × عدات)", "Longest hold": "أطول ثبات", "Most reps in a set": "أكتر عدات في مجموعة",
+  "{n} set": "مجموعة {n}", "est. 1RM": "أقصى عدة متوقعة", "Same as last time": "زي آخر مرة", "First time": "أول مرة", "+{n} reps": "+{n} عدات", "+{n} rep": "+{n} عدة", "−{n} reps": "−{n} عدات", "−{n} rep": "−{n} عدة", "+{n} s": "+{n} ث", "−{n} s": "−{n} ث",
+  "You ran": "جريت", "You jumped": "نطيت", "in": "في", "Cardio still to do": "لسه الكارديو", "Start it": "ابدأه", "Muscles worked": "العضلات اللي اشتغلت", "Sets per muscle. Muscles that only help count half.": "المجموعات لكل عضلة. العضلات المساعدة بتتحسب نص.",
+  "+{n} points from this workout": "+{n} نقطة من التمرين ده", "Share": "شارك", "Session summary": "ملخص الحصة", "Workout so far": "التمرين لحد دلوقتي", "Lifting": "حديد",
+  "▲ {n}% vs last time": "▲ {n}% عن آخر مرة", "▼ {n}% vs last time": "▼ {n}% عن آخر مرة", "= {n}% vs last time": "= {n}% عن آخر مرة", "+{n}% vs last time": "+{n}% عن آخر مرة", "−{n}% vs last time": "−{n}% عن آخر مرة", "{n}% vs last time": "{n}% عن آخر مرة",
+  "Share your session": "شارك حصتك", "Size": "المقاس", "Story {n}:{n}": "ستوري {n}:{n}", "Post {n}:{n}": "بوست {n}:{n}", "Card": "الكارت", "Full workout": "التمرين كامل", "Big numbers": "أرقام كبيرة", "Background": "الخلفية", "My photo": "صورتي", "See-through": "شفاف",
+  "See-through: lay it over your own photo or video in Instagram or Snapchat.": "شفاف: حطه فوق صورتك أو الفيديو بتاعك في إنستجرام أو سناب شات.", "Your photo stays on your phone.": "صورتك بتفضل على موبايلك.", "Pick another": "اختار غيرها", "Save image": "احفظ الصورة", "Back to the summary": "ارجع للملخص", "Preview of your share image": "معاينة صورة المشاركة",
+  "Saved to your photos, in the Locked In album.": "اتحفظت في صورك، في ألبوم Locked In.", "Couldn’t open that photo.": "ماقدرناش نفتح الصورة دي.", 
+  "minutes": "دقيقة", "kg lifted": "كجم اترفعوا", "sets": "مجموعات", "record": "رقم قياسي", "records": "أرقام قياسية", "Tracked with Locked In": "اتسجّل على Locked In", "+{n} more": "+{n} كمان", "Muscles worked in this session": "العضلات اللي اشتغلت في الحصة دي",
   // v45 Recipes in Food
   "Recipes": "وصفات", "New ways to cook your meals · the Gorilla book · trending": "طرق جديدة تطبخ بيها وجباتك · كتاب جوريلا · التريند", "+ Mine": "+ وصفتي", "Back to Food": "رجوع للأكل",
   "Search: chicken, eggs, kofta…": "دوّر: فراخ، بيض، كفتة…", "Search recipes": "دوّر في الوصفات", "Where from": "منين", "My meals, new ways": "وجباتي بطرق جديدة", "Gorilla book": "كتاب جوريلا", "Trending": "التريند", "Mine": "بتوعي",
@@ -509,6 +565,11 @@ export const AR = {
 // sentences that contain names or lists: [regex, Arabic builder]
 const UNIT = { avocado: 'أفوكادو', clove: 'فص', bunch: 'حزمة', olive: 'زيتونة', cracker: 'قطعة كراكرز', square: 'مربع', spray: 'رشة', roll: 'صباع', pigeon: 'حمامة', 'small dish': 'طبق صغير', fish: 'سمكة', quarter: 'ربع', 'whole medium': 'فطيرة وسط كاملة', '¼ kg': 'ربع كيلو', skewer: 'سيخ', 'half chicken': 'نص فرخة', '5 pieces': '5 قطع', 'small box': 'علبة صغيرة', 'medium box': 'علبة وسط', 'large box': 'علبة كبيرة', medium: 'وسط', mug: 'مج', tablet: 'قرص', sachet: 'كيس', s: 'ث', '1-second spray': 'رشة ثانية', pack: 'عبوة', bar: 'قطعة بار', cake: 'قطعة', croissant: 'كرواسون', tortilla: 'تورتيلا', wrap: 'راب', 'box of 6': 'علبة 6 قطع', regular: 'عادي', small: 'صغير', large: 'كبير', 'bottle 1 L': 'زجاجة 1 لتر', handful_: 'حفنة', can: 'علبة', 'large bottle': 'زجاجة كبيرة', 'small bottle': 'زجاجة صغيرة', bottle: 'زجاجة', piece: 'قطعة', cup: 'كوب', tbsp: 'ملعقة كبيرة', tsp: 'ملعقة صغيرة', slice: 'شريحة', egg: 'بيضة', fruit: 'ثمرة', medium: 'متوسطة', loaf: 'رغيف', plate: 'طبق', bowl: 'طبق', handful: 'حفنة', scoop: 'سكوب', glass: 'كوب', sandwich: 'ساندوتش', serving: 'حصة', 'whole dish': 'الطبق كله', date: 'تمرة', portion: 'حصة', white: 'بياض', 'small box': 'علبة صغيرة', 'large box': 'علبة كبيرة', 'bar 40 g': 'لوح 40 جم', 'cup 105 g': 'كوب 105 جم', 'cup 170 g': 'كوب 170 جم' };
 export const AR_PATTERNS = [
+  // v46: the session summary, cardio per workout
+  [/^Next time: (.+), then (.+)\.$/, (m, t) => `المرة الجاية: ${t(m[1])}، وبعده ${t(m[2])}.`], [/^Compared with (.+)$/, m => `مقارنة بـ ${m[1]}`],
+  [/^(.+): now cardio$/, m => `${m[1]}: دلوقتي الكارديو`], [/^Now: (.+)$/, (m, t) => `دلوقتي: ${t(m[1])}`], [/^Cardio after (.+)$/, m => `الكارديو بعد ${m[1]}`],
+  [/^(.+) and (.+) are both runs, back to back\. The plan asks for a rest day between runs\.$/, m => `${m[1]} و${m[2]} الاتنين جري ورا بعض. الخطة عايزة يوم راحة بين الجريات.`],
+  [/^Strength rank: (.+)$/, (m, t) => `تصنيف القوة: ${t(m[1])}`],
   // v45 Recipes: kitchen measures ("2¼ tsp", "3 eggs", "½ avocado") next to the grams
   [/^(\d*[¼½¾]?) ([a-z]+?)(?:s)?$/, m => m[1] && UNIT[m[2]] ? `⁦${m[1]}⁩ ${UNIT[m[2]]}` : null], // LRI…PDI: "2¼" stays "2¼" in Arabic
   // v45 Recipes: lines that carry a meal or recipe name

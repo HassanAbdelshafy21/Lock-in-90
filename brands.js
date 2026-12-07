@@ -49,6 +49,15 @@ const P = [
   // protein, ready to eat
   ['dolphin_tuna', 'Dolphin Tuna', 'Dolphin', 'تونة دولفين', '6224000529048', 170, 26, 0, 7, { sat: 2 }, [['can', 150]], 'tuna_oil', 0],
   ['atyab_hot_fillet', 'Atyab Hot Grilled Chicken Fillet', 'Atyab', 'أطياب فيليه فراخ مشوي حار', '6224007892565', 190, 15, 10, 10, { fib: 2.5 }, [], 'chicken_fried', 0],
+  // electrolyte and sports drinks, per 100 ml. No Egyptian label online: Gulf and UK labels of the same drinks (Carrefour KSA, Spinneys UAE,
+  // Coca-Cola UAE and UK), US labels for Prime and Liquid I.V., and the WHO formula for rehydration sachets. Marked so you check the bottle.
+  ['el_powerade', 'Powerade ION4 sports drink', 'Powerade', 'باوريد مشروب رياضي', null, 16, 0, 4, 0, { na: 52, sug: 4 }, [['bottle', 500]], null, 0, 1],
+  ['el_powerade_zero', 'Powerade Zero', 'Powerade', 'باوريد زيرو', null, 1, 0, 0.2, 0, { na: 42, sug: 0 }, [['bottle', 500]], null, 0, 1],
+  ['el_gatorade', 'Gatorade sports drink', 'Gatorade', 'جاتوريد مشروب رياضي', null, 24, 0, 6, 0, { na: 52, sug: 4, pot: 24 }, [['bottle', 495]], null, 0, 1],
+  ['el_gatorade_zero', 'Gatorade Zero', 'Gatorade', 'جاتوريد زيرو', null, 1, 0, 0.2, 0, { na: 46, sug: 0, pot: 13 }, [['bottle', 495]], null, 0, 1],
+  ['el_prime', 'Prime Hydration', 'Prime', 'برايم هيدريشن', null, 4, 0, 1.2, 0, { na: 2, sug: 0.4, pot: 140 }, [['bottle', 500]], null, 0, 1],
+  ['el_liquidiv', 'Liquid I.V. Hydration Multiplier, 1 stick in 500 ml', 'Liquid I.V.', 'ليكويد آي في أملاح', null, 9, 0, 2.2, 0, { na: 100, sug: 2.2, pot: 74 }, [['bottle', 500]], null, 0, 1],
+  ['el_ors', 'Rehydration salts (Rehydran, Lohydran), mixed with water', 'ORS', 'محلول معالجة الجفاف ريهيدران لوهيدران', null, 5.4, 0, 1.35, 0, { na: 172, sug: 1.35, pot: 78 }, [['glass', 200]], null, 0, 1],
 ];
 
 // McDonald's Egypt, per item: [id, name, arabic, unit, grams, kcal, protein, carbs, fat, sodium mg, sugars, sat fat, fiber]
@@ -78,9 +87,11 @@ const MC = [
   ['mc_hashbrown', 'Hash Browns', 'هاش براون', 'piece', 57, 117, 1, 12, 7, 285, 0, 0.5, 1],
 ];
 const r1 = v => Math.round(v * 10) / 10;
+const EL_GULF = 'From the Gulf and UK label of this drink (no Egyptian label online). Compare with your bottle.', EL_US = 'From the US label. Compare with your bottle.';
+const EL_NOTE = { el_powerade: EL_GULF, el_powerade_zero: 'From the US label of Powerade Zero. Compare with your bottle.', el_gatorade: EL_GULF, el_gatorade_zero: EL_US, el_prime: EL_US, el_liquidiv: EL_US, el_ors: 'Worked out from the WHO rehydration formula, which Rehydran and Lohydran follow. Check the leaflet for how much water.' };
 const MICRO_KEYS = ['na', 'sug', 'sat', 'fib', 'pot', 'ca'];
 export const BRANDS = [
-  ...P.map(([id, name, brand, ar, code, k, p, c, f, mi, units, like, chk, drink]) => ({ id, name, brand, ar, code, per: { k, p, c, f, ...(mi || {}) }, units, like: like || null, chk: !!chk, drink: !!drink, src: 'brand', eg: true, ...(id.startsWith('dunkin') ? { note: 'Calories from Dunkin’s nutrition guide; the rest worked out from the milk' } : {}) })),
+  ...P.map(([id, name, brand, ar, code, k, p, c, f, mi, units, like, chk, drink]) => ({ id, name, brand, ar, code, per: { k, p, c, f, ...(mi || {}) }, units, like: like || null, chk: !!chk, drink: !!drink, src: 'brand', eg: true, ...(id.startsWith('dunkin') ? { note: 'Calories from Dunkin’s nutrition guide; the rest worked out from the milk' } : {}), ...(EL_NOTE[id] ? { kw: 'electrolytes electrolyte sports drink isotonic hydration salts الكتروليت إلكتروليت أملاح مشروب رياضي', note: EL_NOTE[id] } : {}) })),
   ...MC.map(([id, name, ar, unit, g, k, p, c, f, na, sug, sat, fib]) => {
     const x = v => v == null ? undefined : r1(v / g * 100);
     const per = { k: x(k), p: x(p), c: x(c), f: x(f), na: x(na), sug: x(sug), sat: x(sat), fib: x(fib) };
