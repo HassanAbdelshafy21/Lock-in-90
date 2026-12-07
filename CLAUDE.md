@@ -120,13 +120,11 @@ Capgo-API stub `hcstub.js`), t39 (Arabic), regressions t16/t20/t22. If rebuildin
 - Approved design: claude.ai artifact "Locked In Redesign" (private canvas). Logo A6 "Big beat" (dumbbell whose bar is a
   heartbeat, lime-to-cyan spike, white plates, on #0B0F14); `native/make-icons.mjs` draws every icon from it, including
   `native/res/drawable/ic_stat_notify.xml`.
-- Tokens (styles.css top): brand = logo cyan #22D3EE (`--brand`, text shade `--brand-ink`), goal colours food orange
-  (`--food`), water indigo (`--water`), training cyan, supplements pink (`--supp`). Light and dark: `html[data-theme]`
+- Tokens: replaced in v47 (see "Done in v47"). Light and dark: `html[data-theme]`
   forces one, otherwise `prefers-color-scheme`. `settings.theme` 'auto'|'dark'|'light' (You > Appearance), mirrored in
   localStorage `lk-theme` (index.html sets data-theme before first paint). `applyTheme()` also sets Android status-bar
   icon colour via WorkoutNotifPlugin `bars({light})`. New v3 component styles are appended at the end of styles.css.
-- Tabs: Today · Train · Food · Body · You (`VIEWS`), plus the floating Log button `#fab` (Today, Food, Body; opens the
-  quick sheet). Old Progress split: Journey (`#journey`, from Today's "Day N" / chain; tabs chain|week|friends via
+- Tabs (v47 order: Today · Food · Train · Body · You; `#fab` replaced by the shortcuts row). Old Progress split: Journey (`#journey`, from Today's "Day N" / chain; tabs chain|week|friends via
   `S.jtab`), Body (`bodyViewHTML`: band if on, weight, today's note, check-in, photos), Food (`foodHTML`: meals/daily,
   water, supplements, fasting, nutrients, calories), Train tab "Progress" (`S.trainTab='prog'`, muscles + rank).
   `progressParts(R)` builds the parts. `viewOf()` maps old `#progress`/`#me` links. `data-act="panel"` now goes to the
@@ -248,11 +246,59 @@ the plan, water and supplements don't reset; a closed day that didn't break coun
   Recipe ingredients now keep their unit (su/sq) and drink flag.
 - Tests (scratchpad h/spd.mjs 11/11 en+ar, h/drink.mjs 12/12 en+ar).
 
+## Done in v47 (2026-12-07): redesign 2026 (docs/redesign-2026.md, Train option A)
+- Step 0, the workout notification runs the workout (APK): `native/android/WorkoutQueue.java` (plain Java, unit-tested:
+  scratchpad javatest/QueueTest 21/21) holds the rest of the workout. The app sends `queue` JSON with `show()` (`woQueue`/
+  `nativeQ` in train.js: key "i:j", exercise, "Set 1 of 2", target with the effort note, kg, reps = last time at this
+  weight else the low end, rest, hard, doneOnly for timed/cardio), hard sets done/total, name, t0, sound flags,
+  undoKey. Done / Reps… (RemoteInput) / Skip set / +30 s / Skip rest / Undo set move the notification on by themselves;
+  logs wait in the saved queue and reach the app live (event 'log'|'skipset'|'undo') or on resume (`drain`: logs, undone,
+  mode, endAt, rest) and are applied with their tap time and `s.nf` ("from notification · check the reps" until edited).
+  Rest keeps a partial wake lock to its end + 5 s; 3 short beeps for the last 3 s, a long one and a buzz (AudioTrack;
+  headphones → sonification, else alarm stream when "Play on silent"); music ducks. JS beeps only on the website.
+  State saved to SharedPreferences `lockin_wo_state` on every change, restored in onCreate, START_STICKY, stale after 4 h;
+  swiped away → re-posted (delete intent). FOREGROUND_SERVICE_IMMEDIATE, progress bar, Android 16 ProgressStyle +
+  requestPromotedOngoing (POST_PROMOTED_NOTIFICATIONS). Battery: Train settings "Keep workouts running in the
+  background" (isIgnoringBatteryOptimizations, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS), a soft note once at the first workout
+  (`t.battAsked`). New train settings: restSound, restLoud, beep3, remind60, rir, prog.
+- Design system v4 (styles.css top; token names kept): light #EEF0F3 ground, white cards, ink #15171C; dark #0F1115 / #1A1D23.
+  Colour only on data: --prot --carb --fat --water --train (--train-ink) --supp; calories = ink. --bad/--warn/--good are
+  neutral now (no red anywhere; reds removed from CSS, JS canvases, coach.html; heat maps use a cyan scale). Instrument Sans
+  (fonts/InstrumentSans-latin*.woff2, OFL, in the SW cache), big numbers `.bignum` font-stretch 80%; Arabic keeps
+  Alexandria. Cards radius 20, no shadows. Content max-width 560. v47 component blocks are appended at the end.
+- Nav: 5 labels with a 3 px ink bar. Shortcuts row `#scuts` above it per screen (`settings.shortcuts` {today, food, train,
+  body}, ≤3; You › Shortcuts sheet `openScuts`); hidden during a live workout (`body.live`, tab bar hidden too) and runs.
+- Today: header date + Day N (tracker: date only), week strip (Mon–Sun unless settings.weekStart; 4 bars), nutrition
+  (`settings.kcalView` left|eaten; macro ranges = plan target ±7% or `settings.ranges`), water + supplements halves
+  (`suppnext`: the next slot due), training card (`TR.todayInfo`), weight trend (`C.weightTrend` Holt smoothing over
+  weigh-ins + check-ins; `settings.trend` 'goal' pulls the slope to the goal rate). Optional cards follow.
+- Food: `timelineHTML` (TL_H 33 px/hour, `settings.timeline` {from,to} default 7–23), tiles stack without overlap, `t` on
+  meals (`mealT`: set when logged within 2 h of the plan time, or dragged; kept on undo) and extras (`nowT`); recipe meals
+  expand ("Show ingredients", `S.tlOpen`); drag an upcoming meal's grip (15-min snap, `day.meals[id].t` only); "Usual
+  around now" (`usualNow`: ±45 min on 3+ of 14 days or yesterday; never off-plan/cheat); Log sheet "Copy from another day";
+  meal sheet top row (macros, ★ → Daily one tap, Copy to…, Remove). Recipes button in the header.
+- Train A: header plan · week, segment Plan · Cardio · Progress (Exercises, Calisthenics chips), week session chips,
+  next workout card (dose + effort, last time, tip `planTip`), hard sets this week vs goal band (6–8 for lyfta2, else
+  10–20), Couch to 5K card with km. Built-in plan `LYFTA_PLAN_2026` (`tr-lyfta2`, split 'lyfta2', `e.eff` per exercise).
+  Progress › Levels (e1RM per muscle, 8 weeks). Live workout: current exercise card only (others in Coming up, `tr-jump`),
+  Set/kg/Reps/✓, RIR chips (`s.rir`), `rirTip`, warm-ups fold (`S.wuOpen`), Skip today (`e.skipT`, struck in Coming up,
+  not counted), dark rest bar (+30 s, Skip). Finish: plan changes with a switch each (`tr-updsw`, `applyChanges`).
+- Couch to 5K: `c25k.spd` {r 8.0, w 5.5} (warm-up/cool-down at walk speed), run screen speed card (−0.5 −0.1 +0.1 +0.5) and
+  distance card; distance from timestamps (`RUN.acc`, `RUN.mt`, `RUN.sp` log; booked at every switch/pause/skip/speed
+  change; saved in lk-c25k). Done: distance, time, run/walk at speed, pace, "Treadmill says … → Use" (`kmSrc:'typed'`);
+  `km` on the stamina entry and `c25k.log`; totals on Train and the 9-week plan. Check: W3R2 at 8.0/5.5 = 2.67 km.
+- Body: trend weight, change/rate for 7/14/30/90 (`S.bodyN`), chart (trend line over weigh-in dots), "Trend uses",
+  average calories/protein, band card (recovery, sleep + deep, HRV vs usual), 3 latest photos.
+- Wording neutral: "Fresh start", "didn’t count", "reset" (no "missed"/"broke"). Arabic: RTL mirror works (week strip,
+  timeline); ~230 v47 keys + patterns; keys with "5K" are written "{n}K".
+- Tests (scratchpad h/): v47.mjs 43/43 in light, dark and tracker; run47.mjs 16/16 (2.67 km, speed change + pause + reload
+  2.74, override, totals); shots47.mjs screenshots + Arabic untranslated scan; older suites updated to the new UI
+  (run5 30+31, run 47/48 favicon only, run2 10, run3 42, run4 15, spd 10+10, drink 12+12).
+
 ## Next steps
-0. Build `docs/redesign-2026.md` (approved canvas linked there, Train option A): MacroFactor-inspired redesign of the
-   whole app (light first + dark), Food timeline, Couch to 5K treadmill distance, built-in "ULTIMATE PPL/UL · 2026 low
-   volume" plan. The chalkboard look was dropped. Then the APK.
-1. Hassan: install the v46.1 APK: set your treadmill speeds (Train › Cardio after lifting), make your hot chocolate with
+1. Hassan: install the v47 APK: a whole workout with the screen off and Spotify on, the phone on vibrate; swipe the
+   notification; close the app from recents mid-rest. Then a Couch to 5K run on the treadmill (speeds, distance).
+   Before: the v46.1 APK: set your treadmill speeds (Train › Cardio after lifting), make your hot chocolate with
    "☕ My own drink" if your milk differs. Then do a workout, Finish → cardio → summary → Share (try Save image and Instagram). Check the
    suggested run/rope split in Train › Cardio after lifting. Then the v45 Recipes and the v44 Couch to 5K run
    with the screen locked (buzzes at each switch?). Optional: free-licensed photos for our recipes (`img/recipes/`).

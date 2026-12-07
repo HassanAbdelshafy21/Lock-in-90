@@ -51,7 +51,7 @@ if (existsSync(RES)) {
 // The workout notification (native/android/*.java): copied into the app, registered in MainActivity, declared in the manifest.
 const PKG = 'android/app/src/main/java/io/github/hassanabdelshafy21/lockin90';
 if (existsSync(PKG)) {
-  for (const f of ['WorkoutService.java', 'WorkoutActionReceiver.java', 'WorkoutNotifPlugin.java']) await cp(`native/android/${f}`, `${PKG}/${f}`);
+  for (const f of ['WorkoutService.java', 'WorkoutActionReceiver.java', 'WorkoutNotifPlugin.java', 'WorkoutQueue.java']) await cp(`native/android/${f}`, `${PKG}/${f}`);
   const MA = `${PKG}/MainActivity.java`;
   let a = await readFile(MA, 'utf8');
   if (!a.includes('WorkoutNotifPlugin')) {
@@ -65,7 +65,7 @@ if (existsSync(PKG)) {
     await writeFile(MA, a);
   }
   let m = await readFile(MAN, 'utf8'); const was = m;
-  const perms = ['android.permission.POST_NOTIFICATIONS', 'android.permission.VIBRATE', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE', 'android.permission.WAKE_LOCK'];
+  const perms = ['android.permission.POST_NOTIFICATIONS', 'android.permission.VIBRATE', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE', 'android.permission.WAKE_LOCK', 'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS', 'android.permission.POST_PROMOTED_NOTIFICATIONS'];
   const add = perms.filter(p => !m.includes(`"${p}"`)).map(p => `    <uses-permission android:name="${p}" />\n`).join('');
   if (add) m = m.replace(/<\/manifest>/, `${add}</manifest>`);
   if (!m.includes('.WorkoutService')) m = m.replace(/<\/application>/, `    <service android:name=".WorkoutService" android:exported="false" android:foregroundServiceType="specialUse">

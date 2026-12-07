@@ -492,3 +492,27 @@ export function recovery(health, date, sleepGoalH = 7.5) {
   out.level = out.score >= 67 ? 'good' : out.score >= 34 ? 'ok' : 'low';
   return out;
 }
+
+/* Weight trend (v47, "Trend v2", MacroFactor-style): Holt double smoothing over the weigh-ins, day by day, so it follows a
+   real change sooner than a moving average and one salty morning barely moves it. A day without a weigh-in keeps the
+   level and lets the slope fade (no guessing far ahead). goalRate (kg per day), when given, pulls the slope halfway
+   toward your goal rate ("weigh-ins + my goal rate"). Recomputed from all weigh-ins each time, so an older one added
+   later changes everything after it. Returns [{d, w (weigh-in or null), t (trend)}] from the first weigh-in. */
+export function weightTrend(days, from, to, goalRate) {
+  const out = [], a = 0.25, b = 0.1; let L = null, B = 0;
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const w = days[d] && +days[d].weight > 0 ? +days[d].weight : null;
+    if (L == null) { if (w != null) { L = w; B = goalRate || 0; out.push({ d, w, t: L }); } continue; }
+    if (w != null) { const L0 = L; L = a * w + (1 - a) * (L + B); B = b * (L - L0) + (1 - b) * B; }
+    else B *= 0.9;
+    if (goalRate != null) B = 0.5 * B + 0.5 * goalRate;
+    out.push({ d, w, t: L });
+  }
+  return out;
+}
+// kg per week from a trend series over its last n days
+export function trendRate(series, n) {
+  if (series.length < 2) return null;
+  const end = series[series.length - 1], start = series[Math.max(0, series.length - 1 - n)], span = diffDays(start.d, end.d);
+  return span >= 3 ? (end.t - start.t) / span * 7 : null;
+}

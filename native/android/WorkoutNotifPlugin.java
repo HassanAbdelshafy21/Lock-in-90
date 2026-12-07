@@ -24,35 +24,88 @@ public class WorkoutNotifPlugin extends Plugin {
     @Override protected void handleOnPause() { super.handleOnPause(); WorkoutService.appVisible = false; }
     @Override protected void handleOnDestroy() { if (inst == this) inst = null; super.handleOnDestroy(); }
 
-    /** A button was tapped: tell the app now, or keep it until the app runs again. */
-    static void emit(Context c, String id, long at) {
-        if (inst != null && inst.getBridge() != null) { inst.send(id, at); return; }
-        SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        p.edit().putString(KEY, p.getString(KEY, "") + id + ":" + at + ";").apply();
+    private static JSObject state(JSObject o) {
+        WorkoutQueue Q = WorkoutService.Q;
+        o.put("mode", WorkoutService.mode); o.put("endAt", WorkoutService.endAt); o.put("rest", Q == null ? 0 : Q.lastRest);
+        return o;
+    }
+    private static org.json.JSONObject logJson(WorkoutQueue.Log l) {
+        org.json.JSONObject o = new org.json.JSONObject();
+        try { o.put("key", l.key); o.put("exId", l.id); o.put("kg", l.kg); o.put("reps", l.reps); o.put("at", l.at); o.put("typed", l.typed); o.put("skip", l.skip); } catch (org.json.JSONException ignored) { }
+        return o;
     }
 
-    private void send(String id, long at) { JSObject o = new JSObject(); o.put("id", id); o.put("at", at); notifyListeners("action", o, true); }
+    /** A button was tapped (the notification has moved on already): tell the app now if it's open, else drain() does later. */
+    static void emit(Context c, String id, WorkoutQueue.Log log, long at) {
+        boolean live = inst != null && inst.getBridge() != null && WorkoutService.appVisible;
+        if (!live) return; // the logs stay saved in the queue until the app comes back
+        JSObject o = new JSObject(); o.put("id", id); o.put("at", at);
+        if (log != null) { o.put("key", log.key); o.put("exId", log.id); o.put("kg", log.kg); o.put("reps", log.reps); o.put("typed", log.typed); o.put("skip", log.skip); log.sent = true; }
+        inst.notifyListeners("action", state(o), true);
+        WorkoutService.save(c);
+    }
 
+    /** The app is back: hand it every set logged, skipped or undone from the notification while it slept, with their times. */
     private void drain() {
-        SharedPreferences p = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        String q = p.getString(KEY, ""); if (q.isEmpty()) return;
-        p.edit().remove(KEY).apply();
-        for (String it : q.split(";")) { String[] kv = it.split(":"); if (kv.length == 2) try { send(kv[0], Long.parseLong(kv[1])); } catch (NumberFormatException ignored) { } }
+        Context c = getContext();
+        SharedPreferences legacy = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); // taps saved by the older version
+        String old = legacy.getString(KEY, "");
+        if (!old.isEmpty()) { legacy.edit().remove(KEY).apply(); for (String it : old.split(";")) { String[] kv = it.split(":"); if (kv.length == 2) { JSObject o = new JSObject(); o.put("id", kv[0]); try { o.put("at", Long.parseLong(kv[1])); } catch (NumberFormatException e) { continue; } notifyListeners("action", o, true); } } }
+        WorkoutService.load(c);
+        WorkoutQueue Q = WorkoutService.Q; if (Q == null) return;
+        java.util.List<WorkoutQueue.Log> logs = Q.unsent();
+        if (logs.isEmpty() && Q.undone.isEmpty()) return;
+        org.json.JSONArray a = new org.json.JSONArray(); for (WorkoutQueue.Log l : logs) a.put(logJson(l));
+        org.json.JSONArray u = new org.json.JSONArray(); for (String k : Q.undone) u.put(k);
+        Q.undone.clear();
+        JSObject o = new JSObject(); o.put("id", "drain"); o.put("logs", a.toString()); o.put("undone", u.toString());
+        notifyListeners("action", state(o), true);
+        WorkoutService.save(c);
     }
 
+    /** The app's state: mode set | rest | over (workout, with the queue: the rest of the workout) or run | runpause | rundone. */
     @PluginMethod public void show(PluginCall call) {
         JSObject d = call.getData();
-        WorkoutService.mode = d.optString("mode", "work");
+        String m = d.optString("mode", "set");
+        WorkoutService.mode = "work".equals(m) ? "set" : m;
         WorkoutService.title = d.optString("title", "");
         WorkoutService.body = d.optString("body", "");
         if (d.has("endAt")) WorkoutService.endAt = d.optLong("endAt", 0);
-        WorkoutService.restSec = d.optInt("restSec", 0);
+        if (d.has("sndOn")) { WorkoutService.sndOn = d.optBoolean("sndOn", true); WorkoutService.sndLoud = d.optBoolean("sndLoud", false); WorkoutService.beep3 = d.optBoolean("beep3", true); WorkoutService.remind = d.optBoolean("remind", true); }
         if ("run".equals(WorkoutService.mode)) {
             try { WorkoutService.segs = new org.json.JSONArray(d.optString("segs", "[]")); } catch (org.json.JSONException e) { WorkoutService.segs = null; }
             WorkoutService.doneText = d.optString("done", ""); WorkoutService.segShown = -1; // a fresh list from the app: no buzz for it
+            WorkoutService.Q = null; WorkoutService.qJson = "";
         } else WorkoutService.segs = null;
+        if (d.has("queue")) {
+            String q = d.optString("queue", "[]");
+            WorkoutQueue Q = WorkoutService.parseQueue(q);
+            Q.hardDone = d.optInt("hardDone", 0); Q.hardTotal = d.optInt("hardTotal", 0);
+            Q.mode = WorkoutService.mode; Q.endAt = WorkoutService.endAt; Q.lastRest = d.optInt("restSec", 0);
+            Q.undoKey = d.optString("undoKey", ""); Q.undoId = d.optString("undoId", ""); Q.undoHard = d.optBoolean("undoHard", true);
+            WorkoutService.Q = Q; WorkoutService.qJson = q;
+            WorkoutService.woName = d.optString("name", ""); WorkoutService.woT0 = d.optLong("t0", 0);
+            if ("over".equals(WorkoutService.mode)) WorkoutService.overSince = System.currentTimeMillis();
+            if (Q.items.isEmpty() && !"rest".equals(WorkoutService.mode)) { WorkoutService.mode = "done"; Q.mode = "done"; }
+        }
         WorkoutService.apply(getContext());
         call.resolve();
+    }
+
+    /** Battery: is the app allowed to keep running in the background (so phones that close apps leave the workout alone)? */
+    @PluginMethod public void battery(PluginCall call) {
+        JSObject r = new JSObject();
+        android.os.PowerManager pm = (android.os.PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+        r.put("ignoring", pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName()));
+        call.resolve(r);
+    }
+    @PluginMethod public void batteryAsk(PluginCall call) {
+        try {
+            android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + getContext().getPackageName()));
+            getActivity().startActivity(i); call.resolve();
+        } catch (Exception e) {
+            try { getActivity().startActivity(new android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); call.resolve(); } catch (Exception e2) { call.reject("no settings"); }
+        }
     }
 
     @PluginMethod public void clear(PluginCall call) { WorkoutService.stop(getContext()); call.resolve(); }
@@ -124,6 +177,10 @@ public class WorkoutNotifPlugin extends Plugin {
             .setAutoCancel(true).setContentIntent(tap);
         try { androidx.core.app.NotificationManagerCompat.from(c).notify(9072, b.build()); } catch (SecurityException e) { call.reject("not allowed"); return; }
         call.resolve();
+    }
+
+    @PluginMethod public void allowed(PluginCall call) {
+        JSObject r = new JSObject(); r.put("granted", androidx.core.app.NotificationManagerCompat.from(getContext()).areNotificationsEnabled()); call.resolve(r);
     }
 
     @PluginMethod public void ask(PluginCall call) {

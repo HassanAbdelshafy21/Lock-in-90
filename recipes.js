@@ -317,8 +317,9 @@ function cookItem(r, v) {
 function logRecipe(r, mealId) {
   const R = st0(), ms = planMeals(), m = mealId ? ms.find(x => x.id === mealId) : null, v = variant(r, R, m || ctxMeal(r, mac(r)));
   const date = X.editDate(), dd = X.dayDoc(date), it = cookItem(r, v);
-  if (m) { const cur = dd.meals[m.id] || {}; dd.meals[m.id] = { status: 'swap', items: [it], note: cur.note || '', rec: r.id }; if (dd.skip) delete dd.skip[m.id]; }
-  else dd.extras.push({ ...it, off: false });
+  const tn = X.nowT ? X.nowT() : null;
+  if (m) { const cur = dd.meals[m.id] || {}; dd.meals[m.id] = { status: 'swap', items: [it], note: cur.note || '', rec: r.id, ...(cur.t ? { t: cur.t } : tn ? { t: tn } : {}) }; if (dd.skip) delete dd.skip[m.id]; }
+  else dd.extras.push({ ...it, off: false, ...(tn ? { t: tn } : {}) });
   X.saveDay(date); X.buzz(20);
   X.toast(m ? `${r.name} logged for ${m.name}. Still on plan.` : `${r.name} added as an extra.`);
   X.S.rc = { ...R, id: null, meal: null, lc: false, mt: false }; X.go('food');
@@ -411,7 +412,7 @@ export function act(a, v) {
     }
     case 'rc-free': {
       const x = freeList()[+v]; if (!x) return; const f = foodById(x.f), date = X.editDate(), dd = X.dayDoc(date);
-      dd.extras.push({ fid: x.f, name: x.n || f.name, g: x.g, per: { ...f.per }, off: false, free: true, ...(C.isDrink({ fid: x.f }) ? { ml: x.g } : {}) });
+      dd.extras.push({ fid: x.f, name: x.n || f.name, g: x.g, per: { ...f.per }, off: false, free: true, ...(C.isDrink({ fid: x.f }) ? { ml: x.g } : {}), ...(X.nowT && X.nowT() ? { t: X.nowT() } : {}) });
       X.saveDay(date); X.closeSheet(); X.toast(`${x.n || f.name} added as a free extra.`); break;
     }
     case 'rc-frm': { const L = freeList(); L.splice(+v, 1); S.settings.freeExtras = L; X.saveSettings(); break; }
