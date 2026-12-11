@@ -147,12 +147,12 @@ const CHIPS = [['fit', 'Fits my plan'], ['keto', 'Keto'], ['low', 'Low carb'], [
 const MORE = [['bal', 'Balanced'], ['hc', 'Higher carb'], ['veg', 'Vegetarian'], ['prep', 'Meal prep'], ['quick', 'Quick']];
 const SRCS = [['all', 'All'], ['new', 'My meals, new ways'], ['book', 'Gorilla book'], ['trend', 'Trending'], ['user', 'Mine']];
 const MEAL_W = { breakfast: 'breakfast', lunch: 'lunch & dinner', snack: 'snack', dessert: 'dessert', drink: 'drink' };
-const TILE = { breakfast: '#6B5A12', lunch: '#7C4A1E', snack: '#5B6B1F', dessert: '#4C3A6B', drink: '#1E5A6B' };
+const TILE = { breakfast: 'var(--surface-2)', lunch: 'var(--surface-2)', snack: 'var(--surface-2)', dessert: 'var(--surface-2)', drink: 'var(--water-soft)' }; // v47.1: neutral placeholders (no off-palette colours)
 const PLATE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/></svg>';
 const photo = r => { const p = (X.S.recipePhotos || {})[r.id]; return p && p.img && !p.deleted ? p.img : r.img || null; };
 function thumb(r, cls) {
   const src = photo(r);
-  return src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy">` : `<span class="${cls} rc-tile" style="background:${TILE[r.meal] || '#3B4652'}" aria-hidden="true">${PLATE}</span>`;
+  return src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy">` : `<span class="${cls} rc-tile" style="background:${TILE[r.meal] || 'var(--surface-2)'}" aria-hidden="true">${PLATE}</span>`;
 }
 const nameEl = (r, tag = 'b', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''}${r.ar ? ` data-ar="${esc(r.ar)}"` : ''}>${esc(r.name)}</${tag}>`;
 const cookedN = id => { let n = 0; Object.values(X.S.days || {}).forEach(d => { Object.values((d && d.meals) || {}).forEach(md => (md && md.items || []).forEach(it => { if (it.rec === id) n++; })); ((d && d.extras) || []).forEach(it => { if (it.rec === id) n++; }); }); return n; };
@@ -247,7 +247,7 @@ function detailHTML(r) {
   const mtSub = canMt ? `Your ${m.main.fam === 'egg' ? Math.round(m.main.g / 50) + ' eggs' : r1(m.main.g) + ' g ' + m.main.name.split(',')[0].toLowerCase()}${v.notes.oil || r.items.some(it => OILS.includes(it.f) && it.g > OIL_CAP) ? ', 1 tsp oil' : ''}${m.c < 15 && lco ? ', low carb' : ''}` : '';
   const cap = own && own.img && !own.deleted ? 'Your photo' : r.src === 'book' && r.img ? 'Photo from your book' : '';
   const sv = r.serving || {}, servT = sv.t ? `${sv.t}${sv.g && !/\d+ ?(g|ml)\b/.test(sv.t) ? ` · ${sv.g} ${r.meal === 'drink' ? 'ml' : 'g'}` : ''}${sv.cooked === false && !/before/.test(sv.t) ? ' · before cooking' : sv.cooked === true && !/cooked/.test(sv.t) ? ' · cooked' : ''}` : '';
-  return `<div class="rc-detail"><div class="rc-hero">${photo(r) ? `<img src="${esc(photo(r))}" alt="">` : `<span class="rc-tile big" style="background:${TILE[r.meal] || '#3B4652'}" aria-hidden="true">${PLATE}</span>`}
+  return `<div class="rc-detail"><div class="rc-hero">${photo(r) ? `<img src="${esc(photo(r))}" alt="">` : `<span class="rc-tile big" style="background:${TILE[r.meal] || 'var(--surface-2)'}" aria-hidden="true">${PLATE}</span>`}
   <button class="rc-hb l" data-act="rc-back" aria-label="Back to recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
   <button class="rc-hb r${fv ? ' on' : ''}" data-act="rc-fav" aria-pressed="${fv}" aria-label="${fv ? 'Remove from favourites' : 'Save to favourites'}"><svg viewBox="0 0 24 24" fill="${fv ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
   ${cap ? `<span class="rc-cap">${cap}</span>` : ''}</div>

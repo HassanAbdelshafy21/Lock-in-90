@@ -74,6 +74,8 @@ One screen for the day. A navy scoreboard shows four rings around the day number
 - **The workout notification runs the workout (Android):** Done, Reps…, Skip set, +30 s, Skip rest and Undo set all work from the lock screen with the app asleep. Beeps for the last 3 seconds of rest (even on silent if you allow it), and it comes back if swiped away or if Android closes the app.
 - **Couch to 5K distance:** set your treadmill's run and walk speeds (adjustable mid-run) and see the distance so far, the expected total, and your pace. You can replace the estimate with the treadmill's own number.
 - **Body trends:** trend weight with 7/14/30/90-day ranges, average calories and protein, band summary and your latest progress photos.
+- **About 600 Egyptian packaged foods offline:** Juhayna, Almarai, Danone (HiPRO too), Domty, Edita, Chipsy and more, from Open Food Facts labels, with their serving sizes. Pick a serving or type the grams.
+- **Edit what you made:** open any food, recipe or drink you saved and tap Edit to change its numbers, ingredients or servings, or Delete it. Days you already logged keep what you ate.
 - **Library:** 886 exercises covering machines, cables, barbell, dumbbells, kettlebells, bands, bodyweight and stretches. Search and filter by muscle or equipment. Each exercise page has a progress chart and records.
 - **Import:** bring workout history over from Lyfta, Hevy or Strong (CSV export).
 - **Sports and cardio:** log football, padel, tennis and more. Calories come from the 2024 Compendium of Physical Activities, or your average heart rate. A 12-week stamina plan is included.

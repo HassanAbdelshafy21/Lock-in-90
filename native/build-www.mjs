@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const ROOT = process.cwd(), OUT = join(ROOT, 'www');
 const FILES = ['index.html', 'coach.html', 'privacy.html', 'styles.css', 'manifest.webmanifest',
-  'app.js', 'brands.js', 'coach.js', 'core.js', 'data.js', 'health.js', 'i18n.js', 'program.js', 'train.js', 'recipes.js', 'recipes-data.js'];
+  'app.js', 'brands.js', 'brands-off.js', 'coach.js', 'core.js', 'data.js', 'health.js', 'i18n.js', 'program.js', 'train.js', 'recipes.js', 'recipes-data.js'];
 const DIRS = ['icons', 'fonts', 'ex'];
 const CDN = /https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/([\w-]+\.js)/g;
 

@@ -1,7 +1,14 @@
 // Arabic translations for Locked In. Keys are the English UI text; numbers are written as {n} and filled in order.
 // Used by the app (on screen) and the cloud job (notifications). No DOM access here.
 export const AR = {
+  // v47.1 edit your own foods
+  "Edit food": "تعديل الأكلة", "Edit drink": "تعديل المشروب", "Edit recipe": "تعديل الوصفة", "Changes saved.": "اتحفظت التعديلات.",
   // v47 redesign
+  "km ran": "كم جري",
+  "run-walk": "جري ومشي",
+  "{n}:{n} running": "{n}:{n} جري",
+  "lifting + cardio · {n} km": "حديد + كارديو · {n} كم",
+  "{n} kcal · water": "{n} سعرة · مية",
   "km/h": "كم/س",
   "Couch to {n}K so far:": "Couch to {n}K لحد دلوقتي:",
   "over": "في",
@@ -572,6 +579,9 @@ export const AR = {
 // sentences that contain names or lists: [regex, Arabic builder]
 const UNIT = { avocado: 'أفوكادو', clove: 'فص', bunch: 'حزمة', olive: 'زيتونة', cracker: 'قطعة كراكرز', square: 'مربع', spray: 'رشة', roll: 'صباع', pigeon: 'حمامة', 'small dish': 'طبق صغير', fish: 'سمكة', quarter: 'ربع', 'whole medium': 'فطيرة وسط كاملة', '¼ kg': 'ربع كيلو', skewer: 'سيخ', 'half chicken': 'نص فرخة', '5 pieces': '5 قطع', 'small box': 'علبة صغيرة', 'medium box': 'علبة وسط', 'large box': 'علبة كبيرة', medium: 'وسط', mug: 'مج', tablet: 'قرص', sachet: 'كيس', s: 'ث', '1-second spray': 'رشة ثانية', pack: 'عبوة', bar: 'قطعة بار', cake: 'قطعة', croissant: 'كرواسون', tortilla: 'تورتيلا', wrap: 'راب', 'box of 6': 'علبة 6 قطع', regular: 'عادي', small: 'صغير', large: 'كبير', 'bottle 1 L': 'زجاجة 1 لتر', handful_: 'حفنة', can: 'علبة', 'large bottle': 'زجاجة كبيرة', 'small bottle': 'زجاجة صغيرة', bottle: 'زجاجة', piece: 'قطعة', cup: 'كوب', tbsp: 'ملعقة كبيرة', tsp: 'ملعقة صغيرة', slice: 'شريحة', egg: 'بيضة', fruit: 'ثمرة', medium: 'متوسطة', loaf: 'رغيف', plate: 'طبق', bowl: 'طبق', handful: 'حفنة', scoop: 'سكوب', glass: 'كوب', sandwich: 'ساندوتش', serving: 'حصة', 'whole dish': 'الطبق كله', date: 'تمرة', portion: 'حصة', white: 'بياض', 'small box': 'علبة صغيرة', 'large box': 'علبة كبيرة', 'bar 40 g': 'لوح 40 جم', 'cup 105 g': 'كوب 105 جم', 'cup 170 g': 'كوب 170 جم' };
 export const AR_PATTERNS = [
+  // v47.1
+  [/^Deleted (.+)\. Days you already logged keep it\.$/, m => `اتمسحت ${m[1]}. الأيام اللي سجلتها قبل كده فاضلة زي ما هي.`],
+  [/^Couldn’t find (.+) in the food list\. Remove it and add it again\.$/, m => `مش لاقيين ${m[1]} في قايمة الأكل. امسحه وضيفه تاني.`],
   // v47 redesign
   [/^Training · (.+)$/, (m, t) => `التمرين · ${t(m[1]) ?? m[1]}`],
   [/^Next: (.+)$/, (m, t) => `التالي: ${t(m[1]) ?? m[1]}`],

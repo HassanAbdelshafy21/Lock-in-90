@@ -49,6 +49,11 @@ const P = [
   // protein, ready to eat
   ['dolphin_tuna', 'Dolphin Tuna', 'Dolphin', 'تونة دولفين', '6224000529048', 170, 26, 0, 7, { sat: 2 }, [['can', 150]], 'tuna_oil', 0],
   ['atyab_hot_fillet', 'Atyab Hot Grilled Chicken Fillet', 'Atyab', 'أطياب فيليه فراخ مشوي حار', '6224007892565', 190, 15, 10, 10, { fib: 2.5 }, [], 'chicken_fried', 0],
+  // Danone HiPRO (Egypt): a high-protein yogurt drink. Carrefour Egypt lists the 260 g Cookies & Cream bottle at 187 kcal, 20 g
+  // protein, 18 g carbs, 3.9 g fat (per bottle; the numbers add up). Danone's launch says 18 g protein: compare with your bottle.
+  ['danone_hipro_cc', 'Danone HiPRO yogurt drink, Cookies & Cream', 'Danone', 'دانون هاي برو زبادي للشرب كوكيز آند كريم', null, 71.9, 7.7, 6.9, 1.5, null, [['bottle', 260]], null, 0, 1],
+  ['danone_hipro_st', 'Danone HiPRO yogurt drink, Strawberry', 'Danone', 'دانون هاي برو زبادي للشرب فراولة', null, 71.9, 7.7, 6.9, 1.5, null, [['bottle', 260]], null, 0, 1],
+  ['danone_hipro_va', 'Danone HiPRO yogurt drink, Vanilla', 'Danone', 'دانون هاي برو زبادي للشرب فانيليا', null, 71.9, 7.7, 6.9, 1.5, null, [['bottle', 260]], null, 0, 1],
   // electrolyte and sports drinks, per 100 ml. No Egyptian label online: Gulf and UK labels of the same drinks (Carrefour KSA, Spinneys UAE,
   // Coca-Cola UAE and UK), US labels for Prime and Liquid I.V., and the WHO formula for rehydration sachets. Marked so you check the bottle.
   ['el_powerade', 'Powerade ION4 sports drink', 'Powerade', 'باوريد مشروب رياضي', null, 16, 0, 4, 0, { na: 52, sug: 4 }, [['bottle', 500]], null, 0, 1],
@@ -86,12 +91,15 @@ const MC = [
   ['mc_chickenmuffin', 'Chicken McMuffin', 'تشيكن ماك مافن', 'sandwich', 125, 356, 16, 30, 20, null, 2, 4.4, 3],
   ['mc_hashbrown', 'Hash Browns', 'هاش براون', 'piece', 57, 117, 1, 12, 7, 285, 0, 0.5, 1],
 ];
+import { OFF_EG } from './brands-off.js';
 const r1 = v => Math.round(v * 10) / 10;
+const HIPRO_NOTE = 'From the Carrefour Egypt listing (260 g bottle: 187 kcal, 20 g protein). Flavours are close; compare with your bottle.';
+const OFF_NOTE = 'From the pack label on Open Food Facts (entered by volunteers): compare with your pack';
 const EL_GULF = 'From the Gulf and UK label of this drink (no Egyptian label online). Compare with your bottle.', EL_US = 'From the US label. Compare with your bottle.';
 const EL_NOTE = { el_powerade: EL_GULF, el_powerade_zero: 'From the US label of Powerade Zero. Compare with your bottle.', el_gatorade: EL_GULF, el_gatorade_zero: EL_US, el_prime: EL_US, el_liquidiv: EL_US, el_ors: 'Worked out from the WHO rehydration formula, which Rehydran and Lohydran follow. Check the leaflet for how much water.' };
 const MICRO_KEYS = ['na', 'sug', 'sat', 'fib', 'pot', 'ca'];
-export const BRANDS = [
-  ...P.map(([id, name, brand, ar, code, k, p, c, f, mi, units, like, chk, drink]) => ({ id, name, brand, ar, code, per: { k, p, c, f, ...(mi || {}) }, units, like: like || null, chk: !!chk, drink: !!drink, src: 'brand', eg: true, ...(id.startsWith('dunkin') ? { note: 'Calories from Dunkin’s nutrition guide; the rest worked out from the milk' } : {}), ...(EL_NOTE[id] ? { kw: 'electrolytes electrolyte sports drink isotonic hydration salts الكتروليت إلكتروليت أملاح مشروب رياضي', note: EL_NOTE[id] } : {}) })),
+const BASE = [
+  ...P.map(([id, name, brand, ar, code, k, p, c, f, mi, units, like, chk, drink]) => ({ id, name, brand, ar, code, per: { k, p, c, f, ...(mi || {}) }, units, like: like || null, chk: !!chk, drink: !!drink, src: 'brand', eg: true, ...(id.startsWith('dunkin') ? { note: 'Calories from Dunkin’s nutrition guide; the rest worked out from the milk' } : {}), ...(id.startsWith('danone_hipro') ? { note: HIPRO_NOTE, kw: 'hipro hi pro high protein yogurt drink yoghurt هاي برو بروتين' } : {}), ...(EL_NOTE[id] ? { kw: 'electrolytes electrolyte sports drink isotonic hydration salts الكتروليت إلكتروليت أملاح مشروب رياضي', note: EL_NOTE[id] } : {}) })),
   ...MC.map(([id, name, ar, unit, g, k, p, c, f, na, sug, sat, fib]) => {
     const x = v => v == null ? undefined : r1(v / g * 100);
     const per = { k: x(k), p: x(p), c: x(c), f: x(f), na: x(na), sug: x(sug), sat: x(sat), fib: x(fib) };
@@ -101,4 +109,7 @@ export const BRANDS = [
   }),
   { id: 'mc_fries', name: "McDonald's McFries", brand: "McDonald's", ar: 'ماكدونالدز ماك فرايز بطاطس', per: { k: 317, p: 4.2, c: 41.8, f: 14.6, na: 62, sug: 0, sat: 6.8, fib: 2.4 }, units: [['regular', 165], ['small', 116], ['medium', 233], ['large', 274]], src: 'brand', chk: true, eg: true, rest: true },
 ];
+// plus every packaged food sold in Egypt that Open Food Facts has with a consistent label (brands-off.js), unless we have it already
+const HAVE = new Set(BASE.filter(b => b.code).map(b => b.code));
+export const BRANDS = [...BASE, ...OFF_EG.filter(r => !HAVE.has(r[0])).map(([code, name, brand, ar, k, p, c, f, mi, units, drink]) => ({ id: 'off_' + code, name, brand, ar: ar || '', code, per: { k, p, c, f, ...(mi || {}) }, units: units || [], like: null, chk: false, drink: !!drink, src: 'brand', eg: true, note: OFF_NOTE }))];
 export const BRAND_BY_CODE = Object.fromEntries(BRANDS.filter(b => b.code).map(b => [b.code, b]));

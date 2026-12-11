@@ -1897,3 +1897,38 @@ body:not(.live) .restbar.rb2{bottom:calc(76px + env(safe-area-inset-bottom,0px))
 .calg .t{box-shadow:0 0 0 2px var(--ink)}
 .grid90 .today{border:2px solid var(--ink)!important}
 .stat.feature{background:var(--surface);color:var(--ink)}
+/* v47.1 Daily, one tap */
+.dly{padding:14px 14px 12px}
+.dly-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px}
+.dly-h .link{font-size:13px;min-height:32px}
+.dly-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dly-i{display:flex;align-items:center;gap:8px;min-height:52px;border:0;border-radius:14px;background:var(--field);color:var(--ink);padding:8px 8px 8px 12px;text-align:start;font-family:var(--f-body);min-width:0}
+.dly-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.dly-t b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dly-t small{font-size:12px;color:var(--muted)}
+.dly-c{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--prop);color:var(--muted);font:700 12px var(--f-body)}
+.dly-c svg{width:16px;height:16px}
+.dly-i.on .dly-c{background:var(--ink);color:var(--surface);box-shadow:none}
+/* v47.1 Food › Daily list: same look as Today's */
+#sec-daily .dic{display:none}
+#sec-daily .dadd{border:0;background:var(--field);color:var(--ink);min-width:72px}
+#sec-daily .dadd.done{background:var(--ink);color:var(--surface)}
+.tl-tile .tl-grip{padding:8px 4px}
+/* v47.1 audit fixes */
+.qbtn{background:var(--field);border:0;color:var(--ink)}
+.qbtn.wat{background:var(--water-soft);color:var(--water-ink)}
+.qbtn .qi{color:var(--c);display:grid;place-items:center}.qbtn .qi svg{width:26px;height:26px}
+.fsacts{gap:8px;flex-wrap:wrap}.fsacts .btn{background:var(--field);border:0;box-shadow:none;color:var(--ink)}
+.rc-tile{color:var(--muted)}
+.rc-chip[aria-pressed="true"],.rc-tabs button[aria-pressed="true"]{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+.lib .chips{justify-content:flex-start}
+.tl-acts .btn{background:var(--surface)}
+.rc-srcs button[aria-selected="true"]{background:var(--primary);color:var(--on-primary)}
+.rc-srcs button{box-shadow:none}
+/* v47.1: inside sheets the ground is --bg, the same grey as --field in light: fields, grey buttons and quick tiles vanished.
+   Fields in sheets are --surface instead (white in light, raised in dark); segmented controls keep a well. */
+.sheet{--field:var(--surface)}
+.sheet .seg{background:var(--bg)}
+.myf{gap:8px}.myf .btn{display:inline-flex;align-items:center;gap:6px}.myf .btn svg{width:16px;height:16px}
+.sheet .seg button[aria-pressed="true"]{background:var(--primary)!important;color:var(--on-primary)!important}
+.sheet .sm-bar{background:var(--bg)}

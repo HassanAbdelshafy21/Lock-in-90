@@ -1044,7 +1044,7 @@ function summaryHTML(date) {
   <header class="sm-hero"><span class="sm-k"><span>${live ? 'In progress' : `Workout ${s.num}`}</span> · <span>${X.fmt(date)}</span>${time ? ` · <span class="num">${time}</span>` : ''}</span><h3>${esc(w.name)}</h3>${s.wk > 1 && !live ? `<span class="sm-wk">${s.wk} workouts this week</span>` : ''}</header>
   ${stripHTML(s)}
   <div class="sm-tiles">
-    ${tile(`${s.total} min`, 'Time', s.cdMin ? 'lifting + cardio' : '')}
+    ${(() => { const km = s.cardio.reduce((a0, c) => a0 + (+c.km || 0), 0); return tile(`${s.total} min`, 'Time', s.cdMin ? (km ? `lifting + cardio · ${km.toFixed(2)} km` : 'lifting + cardio') : ''); })()}
     ${st.vol ? tile(`${kgTxt(st.vol)} kg`, 'Volume', s.pct != null ? `${s.pct > 0 ? '▲' : s.pct < 0 ? '▼' : '='} ${Math.abs(s.pct)}% vs last time` : '', s.pct > 0 ? 'up' : s.pct < 0 ? 'dn' : '') : tile(`${s.reps}`, 'Reps', '')}
     ${tile(`${st.sets}`, 'Sets', s.reps && st.vol ? `${s.reps} reps` : '')}
     ${tile(`${s.nRec}`, 'Records', s.nRec ? (s.nRec === 1 ? 'new best' : 'new bests') : s.num === 1 ? 'first workout' : 'none today', s.nRec ? 'up' : '')}
@@ -1150,16 +1150,17 @@ async function cardCanvas(o) {
   const box = (x, y, w, h, r, c) => { rrect(g, fx(x, w), y, w, h, r); g.fillStyle = c; g.fill(); };
   const dot = (x, y, c) => { g.beginPath(); g.arc(fx(x), y, 10, 0, Math.PI * 2); g.fillStyle = c; g.fill(); };
   // the session bar: lifting, then the cardio's parts
+  const KM = s.cardio.reduce((a0, c) => a0 + (+c.km || 0), 0), kmT = KM ? (KM >= 10 ? C.round(KM, 1) : KM.toFixed(2)) : '', runS = s.cardio.reduce((a0, c) => a0 + (c.run || 0), 0);
   const strip = (y, h) => {
     const segs = [['lift', Math.max(s.st.min || 1, 1)]];
     s.cardio.forEach(c => { if (c.P) c.P.forEach(([k, sec]) => segs.push([k, sec / 60])); else segs.push(['r', c.min]); });
     const gap = segs.length > 24 ? 3 : 5, tot = segs.reduce((a, z) => a + z[1], 0), free = IW - gap * (segs.length - 1); let x = M;
     segs.forEach(([k, v]) => { const w = Math.max(3, free * v / tot); box(x, y, w, h, Math.min(8, w / 2), P[k]); x += w + gap; });
     let lx = M; const ly = y + h + 52;
-    [[P.lift, 'Lifting', s.st.min || 0], ...s.cardio.map(c => [P.r, c.short || 'Cardio', c.min])].forEach(([c, l, m]) => { dot(lx + 10, ly - 11, c); const a = txt(l, lx + 30, ly, 30, { w: 500, c: P.mute }); const b = txt(tr(`${m} min`), lx + 42 + a, ly, 30, { w: 700, raw: true }); lx += 30 + a + 12 + b + 40; });
+    [[P.lift, 'Lifting', s.st.min || 0], ...s.cardio.map(c => [P.r, c.short || 'Cardio', c.min, c.km])].forEach(([c, l, m, km]) => { dot(lx + 10, ly - 11, c); const a = txt(l, lx + 30, ly, 30, { w: 500, c: P.mute }); const b = txt(tr(`${m} min`) + (km ? ` · ${tr(`${(+km).toFixed(2)} km`)}` : ''), lx + 42 + a, ly, 30, { w: 700, raw: true }); lx += 30 + a + 12 + b + 40; });
   };
   const tiles = (y, h, cols) => {
-    const L = [[`${s.total} min`, 'Time', s.cdMin ? 'lifting + cardio' : ''], s.st.vol ? [`${kgTxt(s.st.vol)} kg`, 'Volume', s.pct != null ? `${s.pct > 0 ? '+' : s.pct < 0 ? '−' : ''}${Math.abs(s.pct)}% vs last time` : ''] : [`${s.reps}`, 'Reps', ''], [`${s.st.sets}`, 'Sets', s.reps && s.st.vol ? `${s.reps} reps` : ''], [`${s.nRec}`, 'Records', s.nRec ? (s.nRec === 1 ? 'new best' : 'new bests') : '']];
+    const L = [[`${s.total} min`, 'Time', s.cdMin ? 'lifting + cardio' : ''], s.st.vol ? [`${kgTxt(s.st.vol)} kg`, 'Volume', s.pct != null ? `${s.pct > 0 ? '+' : s.pct < 0 ? '−' : ''}${Math.abs(s.pct)}% vs last time` : ''] : [`${s.reps}`, 'Reps', ''], KM ? [`${kmT} km`, 'Distance', runS ? `${C.mmss2(runS)} running` : 'run-walk'] : [`${s.st.sets}`, 'Sets', s.reps && s.st.vol ? `${s.reps} reps` : ''], [`${s.nRec}`, 'Records', s.nRec ? (s.nRec === 1 ? 'new best' : 'new bests') : '']];
     const gp = 20, tw = (IW - gp * (cols - 1)) / cols;
     const vs = h >= 180 ? 72 : 52;
     L.forEach(([v, l, sub], i) => { const x = M + (i % cols) * (tw + gp), yy = y + Math.floor(i / cols) * (h + gp), ly = yy + 46, vy = ly + vs + 6; box(x, yy, tw, h, 26, P.tile); txt(l, x + 30, ly, 28, { w: 500, c: P.mute }); txt(tr(v), x + 30, vy, vs, { w: 800, max: tw - 60, raw: true }); if (sub) txt(sub, x + 30, vy + 36, 24, { w: 500, c: i === 3 || (i === 1 && s.pct > 0) ? P.acc : P.mute, max: tw - 60 }); });
@@ -1176,7 +1177,7 @@ async function cardCanvas(o) {
     txt('Locked In', M, story ? 150 : 120, 38, { w: 800, c: P.acc, raw: true }); txt(`${X.fmt(o.date)}`, W - M, story ? 150 : 120, 30, { w: 500, c: P.mute, al: 'right', raw: true });
     txt(s.w.name, M, y0, 104, { w: 800, max: IW, raw: true }); txt(`Workout ${s.num}`, M, y0 + 64, 34, { w: 500, c: P.mute });
     strip(y0 + 110, 30);
-    const big = [[`${s.total}`, 'minutes'], s.st.vol ? [kgTxt(s.st.vol), 'kg lifted'] : [`${s.st.sets}`, 'sets'], [`${s.nRec}`, s.nRec === 1 ? 'record' : 'records']], cw = IW / 3, by = y0 + (story ? 390 : 340);
+    const big = [[`${s.total}`, 'minutes'], s.st.vol ? [kgTxt(s.st.vol), 'kg lifted'] : [`${s.st.sets}`, 'sets'], KM ? [kmT, 'km ran'] : [`${s.nRec}`, s.nRec === 1 ? 'record' : 'records']], cw = IW / 3, by = y0 + (story ? 390 : 340);
     big.forEach(([v, l], i) => { txt(v, M + i * cw, by, story ? 104 : 88, { w: 800, max: cw - 24, raw: true }); txt(l, M + i * cw, by + 50, 30, { w: 500, c: P.mute }); });
     foot(H - (story ? 90 : 60));
     return cv;
