@@ -326,6 +326,12 @@ the plan, water and supplements don't reset; a closed day that didn't break coun
   browsers, else clipboard; `openLink()` uses WorkoutNotif `openUrl` (ACTION_VIEW, https only). Publishing to
   `shares/{token}` and coach.html were fine. Test: scratchpad h/coach.mjs 7/7 en+ar (link, share, open, publish, coach
   page renders the published doc).
+- Coach page redesigned to design system v4 (coach.html styles only map its old variable names to the app's tokens:
+  --good = training cyan "done", --gold = soft cyan "partly", --bad = grey "not done"). Header on the ground (name over
+  a big "Day N of 90"), white cards radius 20, no shadows, Instrument Sans (Alexandria in Arabic), the app's line icons
+  instead of emoji, calories in ink (off plan hollow, off target grey), protein mark violet, weight trend in ink. Wording
+  neutral: "Water under goal", "Training not done", "Didn't count" (Arabic added). Screens: scratchpad h/coachshots.mjs
+  <light|dark> <en|ar> [desktop] (full sample summary, red-colour scan).
 
 ## Next steps
 1. Hassan: install the v47.1 APK (then the v47 checks below): a whole workout with the screen off and Spotify on, the phone on vibrate; swipe the
