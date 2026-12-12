@@ -319,6 +319,14 @@ the plan, water and supplements don't reset; a closed day that didn't break coun
 - Tests (scratchpad h/): editf.mjs 16/16 (en/ar, light/dark); v47 43, run47 16, run5 30+31, daily 8, share 3, spd 10+10,
   drink 12+12, brand 9+9.
 
+## Done in v47.2 (2026-12-12): coach link from the APK
+- In the APK the page is https://localhost/, so `coachURL()` and the group invite built dead localhost links, "Send to
+  coach" had no navigator.share, and "Open" (window.open) went nowhere. Now `siteBase()` = the live site (`SITE`) when
+  NATIVE or on a local host; `shareText()` uses WorkoutNotif `shareText` (ACTION_SEND text/plain) in the APK, Web Share in
+  browsers, else clipboard; `openLink()` uses WorkoutNotif `openUrl` (ACTION_VIEW, https only). Publishing to
+  `shares/{token}` and coach.html were fine. Test: scratchpad h/coach.mjs 7/7 en+ar (link, share, open, publish, coach
+  page renders the published doc).
+
 ## Next steps
 1. Hassan: install the v47.1 APK (then the v47 checks below): a whole workout with the screen off and Spotify on, the phone on vibrate; swipe the
    notification; close the app from recents mid-rest. Then a Couch to 5K run on the treadmill (speeds, distance).

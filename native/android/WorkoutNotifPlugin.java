@@ -146,6 +146,31 @@ public class WorkoutNotifPlugin extends Plugin {
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }
 
+    /** Share plain text (a link) through Android's share sheet: the WebView has no navigator.share. */
+    @PluginMethod public void shareText(PluginCall call) {
+        try {
+            android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(android.content.Intent.EXTRA_TEXT, call.getString("text", ""));
+            String subject = call.getString("subject", "");
+            if (!subject.isEmpty()) send.putExtra(android.content.Intent.EXTRA_SUBJECT, subject);
+            getActivity().startActivity(android.content.Intent.createChooser(send, null));
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    /** Open an https link in the phone's browser (window.open inside the WebView goes nowhere useful). */
+    @PluginMethod public void openUrl(PluginCall call) {
+        String url = call.getString("url", "");
+        if (!url.startsWith("https://")) { call.reject("https only"); return; }
+        try {
+            android.content.Intent view = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+            view.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            getActivity().startActivity(view);
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
     // status and navigation bar icons: dark on the light theme, light on the dark one (the app draws edge to edge)
     @PluginMethod public void bars(PluginCall call) {
         final boolean light = Boolean.TRUE.equals(call.getBoolean("light", false));

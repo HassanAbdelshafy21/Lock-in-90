@@ -6,7 +6,7 @@ import { trText, addFoodNames } from './i18n.js';
 import * as TR from './train.js';
 import * as RC from './recipes.js';
 import * as HC from './health.js';
-const APP_VERSION = '47.1 · Daily, timeline, brands';
+const APP_VERSION = '47.2 · Coach link';
 import { EX, POSE, figSVG, YT, LINES, FOODS, COACH_MEALS, DEFAULT_SUPPS, COACH_ENC, SLOTS, CARDIO_MODES } from './data.js';
 import { BRANDS, BRAND_BY_CODE } from './brands.js';
 addFoodNames(FOODS); addFoodNames(BRANDS);
@@ -735,7 +735,19 @@ function coachPublish(R) {
   S.coachLast = key; clearTimeout(coachT);
   coachT = setTimeout(() => setDoc(doc(db, `shares/${c.token}`), { ...data, owner: uid(), updated: Date.now() }).then(() => { S.coachOk = Date.now(); }).catch(e => { S.coachLast = null; console.warn('coach link', e); if (e && e.code !== 'permission-denied') toast('Couldn’t update the coach link. It retries automatically.'); if (e && e.code === 'permission-denied') toast('The coach link needs the updated Firestore rules (see the README).'); }), 2500);
 }
-const coachURL = () => `${location.origin}${location.pathname.replace(/index\.html$/, '')}coach.html?t=${S.settings.coach.token}`;
+/* v47.1: links for other people always point at the live site. Inside the APK the page is https://localhost/, so a link
+   built from location was dead for the coach and for friends. */
+const SITE = 'https://hassanabdelshafy21.github.io/Lock-in-90/';
+const siteBase = () => NATIVE || /^(localhost|127\.|10\.|192\.168\.)/.test(location.hostname) ? SITE : location.origin + location.pathname.replace(/index\.html$/, '');
+const coachURL = () => `${siteBase()}coach.html?t=${S.settings.coach.token}`;
+/* share text: Android share sheet in the APK, Web Share on phones' browsers, else copy */
+async function shareText(text, copied, fallback) {
+  const wn = NP('WorkoutNotif');
+  if (NATIVE && wn && wn.shareText) { try { await wn.shareText({ text }); return; } catch (e) { console.warn('shareText', e); } }
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast(copied); } catch (e) { toast(fallback); }
+}
+function openLink(url) { const wn = NP('WorkoutNotif'); if (NATIVE && wn && wn.openUrl) return wn.openUrl({ url }).catch(() => toast('Couldn’t open the browser. Copy the link above.')); window.open(url, '_blank', 'noopener'); }
 function coachSetupHTML(st) {
   const c = st.coach;
   return `<section class="card" id="sec-coach"><div class="card-h"><h2>Coach link</h2>${pill(c ? 'done' : 'opt', c ? 'Sharing' : 'Off')}</div>
@@ -2832,10 +2844,7 @@ document.addEventListener('click', async ev => {
       S.settings.group = code; saveSettings(); toast('Joined. Your friends can see you now.'); break;
     }
     case 'grpinvite': {
-      const text = `Join my Locked In group. Open the app, go to Progress → Friends → Join, and enter the code ${S.settings.group}\n${location.origin + location.pathname}`;
-      try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-      try { await navigator.clipboard.writeText(text); toast('Invite copied. Paste it in WhatsApp.'); } catch (e) { toast(`Your group code is ${S.settings.group}`); }
-      return;
+      return shareText(`Join my Locked In group: open Friends in the app, enter the code ${S.settings.group} and tap Join.\n${siteBase()}`, 'Invite copied. Paste it in WhatsApp.', `Your group code is ${S.settings.group}`);
     }
     case 'grpleave': {
       const code = S.settings.group; if (!code) return;
@@ -2895,8 +2904,8 @@ document.addEventListener('click', async ev => {
     case 'coachon': { const r = new Uint8Array(15); crypto.getRandomValues(r); S.settings.coach = { token: [...r].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 24), notes: false }; S.coachLast = null; saveSettings(); toast('Coach link created.'); break; }
     case 'coachoff': { if (S.confirm !== 'coachoff') { S.confirm = 'coachoff'; b.textContent = 'Tap again to stop sharing'; return; } S.confirm = null; const tk = S.settings.coach && S.settings.coach.token; if (tk) deleteDoc(doc(db, `shares/${tk}`)).catch(() => { }); S.settings.coach = null; S.coachLast = null; saveSettings(); toast('Coach link turned off.'); break; }
     case 'coachnotes': S.settings.coach = { ...S.settings.coach, notes: v === '1' }; S.coachLast = null; saveSettings(); break;
-    case 'coachopen': window.open(coachURL(), '_blank'); return;
-    case 'coachshare': { const text = `My Locked In progress (live, read-only):\n${coachURL()}`; try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text); toast('Link copied. Paste it to your coach.'); } catch (e) { toast('Copy the link above.'); } return; }
+    case 'coachopen': openLink(coachURL()); return;
+    case 'coachshare': return shareText(`My Locked In progress (live, read-only):\n${coachURL()}`, 'Link copied. Paste it to your coach.', 'Copy the link above.');
     case 'shareweekimg': return shareWeekImage();
     case 'cheer': { const [to, kind] = v.split(':'); return sendCheer(to, kind); }
     case 'cheersok': { const code = S.settings.group; Object.keys(S.cheers || {}).forEach(id => deleteDoc(doc(db, `groups/${code}/members/${uid()}/cheers/${id}`)).catch(() => { })); S.cheers = {}; break; }
